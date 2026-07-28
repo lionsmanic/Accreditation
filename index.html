@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>病歷抽審檢核與補件交辦單 · 第二章 癌症診療服務</title>
+<style>
+:root{
+  --paper:#F4F6F3;
+  --card:#FFFFFF;
+  --ink:#15201B;
+  --ink-2:#4A544E;
+  --ink-3:#7E877F;
+  --rule:#CBD2CB;
+  --rule-2:#E3E7E2;
+  --pass:#2F6B4F;
+  --fix:#B3491C;
+  --fix-bg:#FBF0E9;
+  --na:#8A928A;
+  --band:#0E3B2C;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Noto Sans Mono CJK TC",monospace;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--sans);
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+
+/* ---------- 頁首 ---------- */
+header{background:var(--band);color:#EAF1EC;padding:14px 22px 12px}
+header .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8FBBA6}
+header h1{margin:2px 0 0;font-size:19px;font-weight:700;letter-spacing:.02em}
+header .sub{font-size:12.5px;color:#A9C8B8;margin-top:2px}
+
+/* ---------- 個案列 ---------- */
+.casebar{background:var(--card);border-bottom:1px solid var(--rule);padding:12px 22px;
+  display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;letter-spacing:.08em;color:var(--ink-3);font-family:var(--mono)}
+.field input{border:1px solid var(--rule);border-radius:2px;padding:5px 7px;background:#fff}
+.field input[type=date]{font-family:var(--mono);font-size:13.5px}
+.field .w-sm{width:112px}.field .w-md{width:150px}
+.alert{margin-left:auto;font-size:13px;font-weight:600;padding:6px 11px;border-radius:2px;max-width:360px}
+.alert.warn{background:var(--fix-bg);color:var(--fix);border:1px solid #E0B49B}
+.alert.quiet{background:#EDF2EE;color:var(--pass);border:1px solid #C4D8CB}
+
+/* ---------- 版面 ---------- */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;align-items:start}
+main{padding:18px 22px 80px;min-width:0}
+aside{position:sticky;top:0;height:100vh;border-left:1px solid var(--rule);
+  background:var(--card);display:flex;flex-direction:column}
+
+/* ---------- 基準區塊 ---------- */
+.std{background:var(--card);border:1px solid var(--rule);border-radius:2px;margin-bottom:14px}
+.std > h2{margin:0;padding:9px 14px;border-bottom:1px solid var(--rule-2);
+  font-size:14px;font-weight:700;display:flex;align-items:baseline;gap:10px;background:#F7F9F7}
+.std > h2 .no{font-family:var(--mono);font-size:12.5px;color:#fff;background:var(--band);
+  padding:1px 7px;border-radius:2px;letter-spacing:.04em}
+.std > h2 .note{font-weight:400;font-size:12px;color:var(--ink-3);margin-left:auto}
+
+.item{border-bottom:1px solid var(--rule-2);padding:9px 14px}
+.item:last-child{border-bottom:0}
+.item.off{opacity:.42}
+.item .row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.item .name{flex:0 0 210px;font-size:14px;font-weight:600;padding-top:3px}
+.item .opts{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:0;height:0}
+.opt span{display:inline-block;border:1px solid var(--rule);border-radius:2px;padding:3px 10px;
+  font-size:13px;cursor:pointer;background:#fff;white-space:nowrap;user-select:none}
+.opt input:focus-visible + span{outline:2px solid var(--band);outline-offset:1px}
+.opt input:checked + span{color:#fff;border-color:transparent;font-weight:600}
+.opt.v-ok  input:checked + span{background:var(--pass)}
+.opt.v-fix input:checked + span{background:var(--fix)}
+.opt.v-na  input:checked + span{background:var(--na)}
+
+/* ---------- 補件區 ---------- */
+.fixbox{margin-top:9px;background:var(--fix-bg);border:1px solid #E5C0AA;border-left:3px solid var(--fix);
+  border-radius:2px;padding:10px 12px;display:none}
+.fixbox.show{display:block}
+.fixbox .line{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.fixbox label{font-size:11px;font-family:var(--mono);letter-spacing:.06em;color:#8A5433;display:block;margin-bottom:2px}
+.fixbox select,.fixbox input[type=date]{border:1px solid #DDBBA6;border-radius:2px;padding:4px 6px;background:#fff}
+.fixbox input[type=date]{font-family:var(--mono);font-size:13px}
+.fixbox textarea{width:100%;min-height:52px;border:1px solid #DDBBA6;border-radius:2px;padding:6px 8px;
+  background:#fff;resize:vertical;line-height:1.5}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.chip{font-family:var(--mono);font-size:11.5px;border:1px dashed #C99A78;background:#fff;color:#8A5433;
+  border-radius:2px;padding:2px 7px;cursor:pointer}
+.chip:hover{background:#F6E7DC}
+
+/* ---------- 2.7 治療方式開關 ---------- */
+.modbar{padding:9px 14px;border-bottom:1px solid var(--rule-2);display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.modbar .lead{font-size:12px;color:var(--ink-3);font-family:var(--mono);letter-spacing:.06em}
+.tog input{position:absolute;opacity:0;width:0;height:0}
+.tog span{display:inline-block;border:1px solid var(--rule);border-radius:2px;padding:3px 12px;font-size:13px;
+  cursor:pointer;background:#fff;user-select:none}
+.tog input:checked + span{background:var(--band);color:#fff;border-color:transparent;font-weight:600}
+.tog input:focus-visible + span{outline:2px solid var(--band);outline-offset:1px}
+
+/* ---------- 交辦單 ---------- */
+aside h3{margin:0;padding:12px 16px 10px;border-bottom:1px solid var(--rule);font-size:14px;
+  display:flex;align-items:center;gap:9px}
+aside h3 .count{font-family:var(--mono);font-size:12px;background:var(--fix);color:#fff;padding:1px 7px;border-radius:2px}
+aside h3 .count.zero{background:var(--pass)}
+#slip{flex:1;overflow:auto;padding:14px 16px;font-size:13.5px;white-space:pre-wrap;
+  font-family:var(--mono);line-height:1.65;color:var(--ink)}
+#slip .empty{font-family:var(--sans);color:var(--ink-3);font-size:13px}
+.actions{border-top:1px solid var(--rule);padding:11px 16px;display:flex;gap:8px;flex-wrap:wrap;background:#F7F9F7}
+.actions button{border:1px solid var(--band);background:var(--band);color:#fff;border-radius:2px;
+  padding:7px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
+.actions button.ghost{background:#fff;color:var(--band)}
+.actions button:hover{opacity:.9}
+.privacy{padding:0 16px 12px;font-size:11.5px;color:var(--ink-3);background:#F7F9F7}
+
+@media (max-width:1080px){
+  .wrap{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-left:0;border-top:1px solid var(--rule)}
+  #slip{max-height:400px}
+  .item .name{flex:0 0 100%}
+}
+@media print{
+  header,.casebar,main,.actions,.privacy{display:none!important}
+  .wrap{display:block}
+  aside{border:0;height:auto}
+  #slip{font-size:12px;overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Chapter 2 · Cancer Care Services</div>
+  <h1>病歷抽審檢核與補件交辦單</h1>
+  <div class="sub">依林口癌症中心 check list 逐條勾選；勾到「需補」即自動產生交辦內容。資料僅存在本頁，關閉即消失。</div>
+</header>
+
+<div class="casebar">
+  <div class="field"><label>病歷號</label><input id="mrn" class="w-sm" placeholder="例 2246"></div>
+  <div class="field"><label>癌別</label><input id="dx" class="w-md" placeholder="例 子宮頸癌"></div>
+  <div class="field"><label>計畫書填寫日</label><input type="date" id="d_plan"></div>
+  <div class="field"><label>首次治療日</label><input type="date" id="d_tx"></div>
+  <div class="field"><label>團隊會議日</label><input type="date" id="d_mdt"></div>
+  <div class="field"><label>審查日期</label><input type="date" id="d_audit"></div>
+  <div id="timeline" class="alert quiet">填入日期後自動比對時序</div>
+</div>
+
+<div class="wrap">
+<main id="form"></main>
+
+<aside>
+  <h3>補件交辦單 <span id="cnt" class="count zero">0</span> <span style="font-size:11.5px;color:var(--ink-3);font-weight:400" id="prog"></span></h3>
+  <div id="slip"><div class="empty">尚未勾選需補件項目。逐條勾選後，這裡會即時列出「哪一天、哪一份文件、補什麼內容、誰負責」。</div></div>
+  <div class="actions">
+    <button onclick="copySlip()">複製全文</button>
+    <button class="ghost" onclick="downloadSlip()">下載 .txt</button>
+    <button class="ghost" onclick="window.print()">列印</button>
+    <button class="ghost" onclick="resetAll()">清空重來</button>
+  </div>
+  <div class="privacy">本工具為單機純前端網頁：不連網、不儲存、不上傳。切換分頁或關閉即清空，請先複製或下載交辦單。</div>
+</aside>
+</div>
+
+<script>
+/* ============ 檢核項目定義 ============ */
+const OK='ok', FIX='fix', NA='na';
+const T_PLAN='治療計畫書', T_MDT='團隊會議紀錄', T_OPD='門診病歷', T_IPD='住院病歷',
+      T_FIRST='病歷首頁（重大醫療欄位）', T_RT='放射治療紀錄', T_PATH='病理報告';
+const O_CM='個管師', O_IT='資訊課', O_NP='專科護理師', O_DR='主治醫師',
+      O_PATH='病理科', O_RAD='影像診斷科', O_RT='放射腫瘤科';
+
+const DATA=[
+ {std:'2.2', title:'治療計畫書之訂定與執行', note:'計畫書日期須早於首次治療日', items:[
+  {n:'治療計畫書', o:[[OK,'有計畫書'],[FIX,'無計畫書']], t:T_PLAN, w:O_CM,
+   tp:'補立案：依首次治療前之臨床資料補建立本案治療計畫書，並註明補立案原因與依據。'},
+  {n:'基本項目全數完整', o:[[OK,'完整'],[FIX,'不完整或有誤']], t:T_PLAN, w:O_CM,
+   tp:'補正計畫書第一頁基本項目：臨床 TNM 分期、病理診斷、Performance status、Comorbidity、過去癌症病史、影像檢查。'},
+  {n:'依治療指引訂定計畫書', o:[[OK,'有依指引'],[FIX,'未依指引且未說明']], t:T_MDT, w:O_DR,
+   tp:'補述未依院內診療指引之臨床理由（如病人身體狀況、共病、病人意願、指引未涵蓋之情境）。'},
+  {n:'首療符合計畫書', o:[[OK,'符合'],[FIX,'不符合且未說明']], t:T_MDT, w:O_DR,
+   tp:'補述首次治療與原訂計畫書不一致之原因，並註明變更之決策依據與日期。'},
+  {n:'復發／原訂治療改變時已更新計畫書', o:[[OK,'已更新'],[FIX,'有改變但未更新'],[NA,'無須更新']], t:T_PLAN, w:O_CM,
+   tp:'補立動態治療計畫書：載明本次治療改變之日期、原因與變更後之預定治療（術式／regimen／dose）。'}]},
+
+ {std:'2.3', title:'化學治療處方', note:'請相關醫師協助回答', items:[
+  {n:'首療處方符合處方集內容', o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無藥物治療']], t:T_MDT, w:O_DR,
+   tp:'補述處方與院內處方集不同之臨床理由（劑量調整原因、腎肝功能、毒性反應、體表面積換算）。'},
+  {n:'首療處方符合開立格式', o:[[OK,'符合'],[FIX,'不符合'],[NA,'無藥物治療']], t:T_IPD, w:O_NP,
+   tp:'補正化療處方開立格式：protocol 名稱、cycle、day、mg/m²、實際用量、給藥途徑與時間。'}]},
+
+ {std:'2.4', title:'多專科團隊討論', note:'', items:[
+  {n:'討論結果呈現於病歷', o:[[OK,'有討論並呈現'],[FIX,'有討論未呈現結果'],[NA,'無討論或不適用']], t:T_MDT, w:O_CM,
+   tp:'補述團隊會議紀錄之「結論」欄位，並確認電子檔可自查詢介面點選開啟。'}]},
+
+ {std:'2.6', title:'分期記載與期別相關檢查', note:'固定位置＝病歷首頁重大醫療欄位', items:[
+  {n:'臨床分期記載', o:[[OK,'有記載'],[FIX,'未記載']], t:T_FIRST, w:O_IT,
+   tp:'於病歷首頁「重大醫療」欄位補登臨床分期（cTNM 與 Stage），並確認立案與團隊期別一致。'},
+  {n:'病理分期記載（p 或 yp）', o:[[OK,'有記載'],[FIX,'未記載'],[NA,'無手術']], t:T_FIRST, w:O_IT,
+   tp:'補登病理分期（pTNM／ypTNM 與 Stage），並註明對應之病理報告日期。'},
+  {n:'首療前已依指引完成期別相關主要檢查', o:[[OK,'有依指引檢查'],[FIX,'未依指引或未說明'],[NA,'無檢查']], t:T_MDT, w:O_DR,
+   tp:'補述期別相關主要檢查之執行情形；外院檢查若院內查無報告，請將檢查名稱、日期、結果抄錄於團隊會議紀錄並註明「外院報告」。'}]},
+
+ {std:'2.7', title:'病歷正確詳實記載', note:'依實際治療方式勾選，未執行者免填', mod:true, items:[
+  {n:'副作用／合併症記載', mod:'S', o:[[OK,'有記載'],[FIX,'未記載']], t:T_IPD, w:O_DR,
+   tp:'補記手術相關副作用／合併症之描述。'},
+  {n:'等級、頻率記載', mod:'S', o:[[OK,'有記載'],[FIX,'未記載']], t:T_IPD, w:O_DR,
+   tp:'補記手術合併症之嚴重度分級（Clavien-Dindo 或 CTCAE）與發生次數。'},
+  {n:'Gr. III 以上因應處置記載', mod:'S', o:[[OK,'有記載'],[FIX,'未記載'],[NA,'未達 Gr. III']], t:T_IPD, w:O_DR,
+   tp:'補記 Gr. III 以上合併症之因應處置與後續追蹤結果。'},
+  {n:'副作用／合併症記載', mod:'M', o:[[OK,'有記載'],[FIX,'未記載']], t:T_OPD, w:O_DR,
+   tp:'補記藥物治療副作用（含 C/T、I/T、H/T、T/T）之項目描述。'},
+  {n:'等級、頻率記載', mod:'M', o:[[OK,'有記載'],[FIX,'未記載']], t:T_OPD, w:O_DR,
+   tp:'補記藥物治療副作用之 CTCAE grade 與發生頻率（如 Anorexia: 1, Fatigue: 1）。'},
+  {n:'Gr. III 以上因應處置記載', mod:'M', o:[[OK,'有記載'],[FIX,'未記載'],[NA,'未達 Gr. III']], t:T_OPD, w:O_DR,
+   tp:'補記 Gr. III 以上副作用之處置（減量、延期、支持性治療、住院處理）與結果。'},
+  {n:'副作用／合併症記載', mod:'R', o:[[OK,'有記載'],[FIX,'未記載']], t:T_RT, w:O_RT,
+   tp:'補記放射治療副作用之項目描述。'},
+  {n:'等級、頻率記載', mod:'R', o:[[OK,'有記載'],[FIX,'未記載']], t:T_RT, w:O_RT,
+   tp:'補記放射治療副作用之 grade 與頻率。'},
+  {n:'Gr. III 以上因應處置記載', mod:'R', o:[[OK,'有記載'],[FIX,'未記載'],[NA,'未達 Gr. III']], t:T_RT, w:O_RT,
+   tp:'補記 Gr. III 以上放療副作用之因應處置與追蹤。'},
+  {n:'病程變化記載', o:[[OK,'有變化且有記載'],[FIX,'有變化但未記載'],[NA,'無變化']], t:T_OPD, w:O_DR,
+   tp:'補記病程變化（復發、轉移、疾病進展）之發現日期、部位與依據。'},
+  {n:'治療反應記載', o:[[OK,'有評估且有記載'],[FIX,'未評估或未記載'],[NA,'尚無須評估']], t:T_PLAN, w:O_DR,
+   tp:'補記腫瘤對治療之反應評估（RECIST：CR／PR／SD／PD／inevaluable）及評估日期。'},
+  {n:'治療改變原因記載', o:[[OK,'有改變且有記載'],[FIX,'有改變但未記載'],[NA,'無改變']], t:T_PLAN, w:O_DR,
+   tp:'補記治療改變之原因（依治療反應變更／因毒性變更／依病人意願），並與動態治療計畫書一致。'}]},
+
+ {std:'2.8', title:'病理（請病理科協助）', note:'', items:[
+  {n:'報告發出前完成初診複閱', o:[[OK,'已複閱'],[FIX,'未複閱'],[NA,'無外院手術']], t:T_PATH, w:O_PATH,
+   tp:'請病理科提供同儕複閱之系統畫面或紀錄佐證。'},
+  {n:'病理報告符合格式', o:[[OK,'符合'],[FIX,'不符合'],[NA,'無外院手術']], t:T_PATH, w:O_PATH,
+   tp:'補正癌症病理組織報告之統一格式缺漏欄位。'}]},
+
+ {std:'2.9', title:'影像診斷（請診斷科協助）', note:'', items:[
+  {n:'影像報告符合格式', o:[[OK,'符合'],[FIX,'不符合'],[NA,'無外院檢查']], t:T_OPD, w:O_RAD,
+   tp:'補正癌症影像診斷報告之統一格式缺漏欄位。'},
+  {n:'外院影像檢查記載', o:[[OK,'病歷或團隊紀錄有記載'],[FIX,'病歷沒有記載']], t:T_MDT, w:O_DR,
+   tp:'將外院影像檢查名稱、日期、報告重點抄錄於病歷並註明「外院報告」；如有疑義，補述諮詢放射科醫師之意見與後續處置。'}]},
+
+ {std:'2.10', title:'放射治療（請放腫科協助）', note:'', items:[
+  {n:'新病人評估紀錄', o:[[OK,'有紀錄'],[FIX,'無紀錄或有誤'],[NA,'無放療']], t:T_RT, w:O_RT,
+   tp:'補正放射治療新病人評估紀錄。'},
+  {n:'完成紀錄', o:[[OK,'有紀錄'],[FIX,'無紀錄或有誤'],[NA,'無放療']], t:T_RT, w:O_RT,
+   tp:'補正放射治療完成紀錄（治療摘要）。'},
+  {n:'總劑量符合', o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無外院放療']], t:T_RT, w:O_RT,
+   tp:'補述實際總劑量與計畫劑量不同之原因。'},
+  {n:'治療次數符合', o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無外院放療']], t:T_RT, w:O_RT,
+   tp:'補述實際治療次數與計畫次數不同之原因。'}]}
+];
+
+const MODNAME={S:'手術',M:'藥物治療',R:'放射治療'};
+const OWNERS=[O_DR,O_CM,O_NP,O_IT,O_PATH,O_RAD,O_RT];
+const TARGETS=[T_PLAN,T_MDT,T_OPD,T_IPD,T_FIRST,T_RT,T_PATH,'其他'];
+
+/* ============ 建立畫面 ============ */
+let uid=0; const REG=[];
+const form=document.getElementById('form');
+
+DATA.forEach(sec=>{
+  const box=document.createElement('section'); box.className='std';
+  box.innerHTML='<h2><span class="no">'+sec.std+'</span>'+sec.title+
+    (sec.note?'<span class="note">'+sec.note+'</span>':'')+'</h2>';
+  if(sec.mod){
+    const bar=document.createElement('div'); bar.className='modbar';
+    bar.innerHTML='<span class="lead">本案治療方式</span>';
+    ['S','M','R'].forEach(m=>{
+      const l=document.createElement('label'); l.className='tog';
+      l.innerHTML='<input type="checkbox" data-mod="'+m+'" checked><span>'+MODNAME[m]+'</span>';
+      l.querySelector('input').addEventListener('change',syncMods);
+      bar.appendChild(l);
+    });
+    box.appendChild(bar);
+  }
+  sec.items.forEach(it=>{
+    const id='q'+(++uid);
+    const div=document.createElement('div'); div.className='item';
+    if(it.mod) div.dataset.mod=it.mod;
+    const label=it.mod? it.n+'（'+MODNAME[it.mod]+'）' : it.n;
+    let opts='';
+    it.o.forEach((o,i)=>{
+      opts+='<label class="opt v-'+o[0]+'"><input type="radio" name="'+id+'" value="'+o[0]+'"><span>'+o[1]+'</span></label>';
+    });
+    div.innerHTML=
+      '<div class="row"><div class="name">'+label+'</div><div class="opts">'+opts+'</div></div>'+
+      '<div class="fixbox" id="fx'+id+'">'+
+        '<div class="line">'+
+          '<div><label>補在哪一份文件</label><select class="f-t">'+TARGETS.map(t=>'<option'+(t===it.t?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+          '<div><label>該文件的日期</label><input type="date" class="f-d"></div>'+
+          '<div><label>誰負責補</label><select class="f-w">'+OWNERS.map(w=>'<option'+(w===it.w?' selected':'')+'>'+w+'</option>').join('')+'</select></div>'+
+        '</div>'+
+        '<label>補述內容</label><textarea class="f-c"></textarea>'+
+        '<div class="chips"><button type="button" class="chip" data-fill="tp">帶入建議文字</button>'+
+        '<button type="button" class="chip" data-date="plan">用計畫書日</button>'+
+        '<button type="button" class="chip" data-date="mdt">用團隊會議日</button>'+
+        '<button type="button" class="chip" data-date="tx">用首次治療日</button></div>'+
+      '</div>';
+    box.appendChild(div);
+
+    const rec={std:sec.std,label:label,el:div,fx:div.querySelector('.fixbox'),tp:it.tp,val:null};
+    REG.push(rec);
+    div.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{
+      rec.val=r.value;
+      rec.fx.classList.toggle('show',r.value===FIX);
+      if(r.value===FIX && !rec.fx.querySelector('.f-c').value) rec.fx.querySelector('.f-c').value=it.tp;
+      render();
+    }));
+    div.querySelectorAll('.f-t,.f-d,.f-w,.f-c').forEach(e=>e.addEventListener('input',render));
+    div.querySelector('[data-fill]').addEventListener('click',()=>{rec.fx.querySelector('.f-c').value=it.tp;render();});
+    div.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{
+      const map={plan:'d_plan',mdt:'d_mdt',tx:'d_tx'};
+      rec.fx.querySelector('.f-d').value=document.getElementById(map[b.dataset.date]).value; render();
+    }));
+  });
+  form.appendChild(box);
+});
+
+function syncMods(){
+  const on={}; document.querySelectorAll('[data-mod]').forEach(i=>{if(i.tagName==='INPUT')on[i.dataset.mod]=i.checked;});
+  REG.forEach(r=>{
+    const m=r.el.dataset.mod; if(!m) return;
+    const off=!on[m]; r.el.classList.toggle('off',off);
+    r.el.querySelectorAll('input,select,textarea').forEach(e=>e.disabled=off);
+    if(off){r.el.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);r.val=null;r.fx.classList.remove('show');}
+  });
+  render();
+}
+
+/* ============ 時序比對 ============ */
+['d_plan','d_tx','d_mdt','mrn','dx','d_audit'].forEach(id=>
+  document.getElementById(id).addEventListener('input',()=>{timeline();render();}));
+
+function timeline(){
+  const p=document.getElementById('d_plan').value, t=document.getElementById('d_tx').value,
+        m=document.getElementById('d_mdt').value, box=document.getElementById('timeline');
+  const msgs=[];
+  if(p&&t&&p>t) msgs.push('計畫書日期晚於首次治療日 → 2.1／2.2 必失分，須補立案並於團隊會議紀錄補述');
+  if(!p&&t) msgs.push('尚無治療計畫書 → 須當場補立案');
+  if(m&&t&&m>t) msgs.push('團隊會議日晚於首次治療日 → 2.4 須補述先治療後討論之理由');
+  if(msgs.length){box.className='alert warn';box.textContent='⚠ '+msgs.join('；');}
+  else if(p&&t){box.className='alert quiet';box.textContent='✓ 計畫書與治療時序正常（計畫書早於首療）';}
+  else{box.className='alert quiet';box.textContent='填入日期後自動比對時序';}
+}
+
+/* ============ 產生交辦單 ============ */
+function render(){
+  const mrn=document.getElementById('mrn').value.trim()||'（未填病歷號）';
+  const dx=document.getElementById('dx').value.trim();
+  const ad=document.getElementById('d_audit').value;
+  const tasks=REG.filter(r=>r.val===FIX && !r.el.classList.contains('off')).map(r=>({
+    std:r.std,label:r.label,
+    t:r.fx.querySelector('.f-t').value,
+    d:r.fx.querySelector('.f-d').value,
+    w:r.fx.querySelector('.f-w').value,
+    c:r.fx.querySelector('.f-c').value.trim()
+  }));
+  const done=REG.filter(r=>r.val&&!r.el.classList.contains('off')).length;
+  const total=REG.filter(r=>!r.el.classList.contains('off')).length;
+  document.getElementById('prog').textContent='已檢 '+done+'／'+total+' 項';
+  const cnt=document.getElementById('cnt'); cnt.textContent=tasks.length;
+  cnt.className='count'+(tasks.length?'':' zero');
+
+  const slip=document.getElementById('slip');
+  if(!tasks.length){
+    slip.innerHTML='<div class="empty">目前無需補件項目。逐條勾選後，這裡會即時列出「哪一天、哪一份文件、補什麼內容、誰負責」。</div>';
+    return;
+  }
+  let out='癌症診療品質認證 第二章 病歷抽審 — 補件交辦單\n';
+  out+='病歷號：'+mrn+(dx?'　癌別：'+dx:'')+(ad?'　審查日：'+ad:'')+'\n';
+  out+='共 '+tasks.length+' 項待補\n';
+  out+='─'.repeat(34)+'\n\n';
+  OWNERS.forEach(w=>{
+    const g=tasks.filter(t=>t.w===w); if(!g.length) return;
+    out+='◆ '+w+'（'+g.length+' 項）\n';
+    g.forEach((t,i)=>{
+      out+=' '+(i+1)+'. 【基準 '+t.std+'　'+t.label+'】\n';
+      out+='    補在：'+t.t+(t.d?'（'+t.d.replace(/-/g,'/')+'）':'（日期未指定）')+'\n';
+      out+='    內容：'+(t.c||'（未填寫補述內容）')+'\n';
+    });
+    out+='\n';
+  });
+  out+='─'.repeat(34)+'\n';
+  out+='交辦人：______________　完成回覆：______________';
+  slip.textContent=out;
+}
+
+function copySlip(){
+  const t=document.getElementById('slip').innerText;
+  navigator.clipboard.writeText(t).then(()=>flash('已複製'),()=>{
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');ta.remove();flash('已複製');});
+}
+function downloadSlip(){
+  const mrn=document.getElementById('mrn').value.trim()||'case';
+  const blob=new Blob([document.getElementById('slip').innerText],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='補件交辦單_'+mrn+'.txt';a.click();URL.revokeObjectURL(a.href);
+}
+function resetAll(){
+  if(!confirm('清空本頁所有勾選與輸入？')) return;
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.f-c').forEach(e=>e.value='');
+  document.querySelectorAll('.f-d').forEach(e=>e.value='');
+  document.querySelectorAll('.casebar input').forEach(e=>e.value='');
+  REG.forEach(r=>{r.val=null;r.fx.classList.remove('show');});
+  timeline();render();
+}
+function flash(msg){
+  const d=document.createElement('div');
+  d.textContent=msg;
+  d.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0E3B2C;color:#fff;padding:8px 18px;border-radius:2px;font-size:14px;z-index:99';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1400);
+}
+timeline(); render();
+</script>
+</body>
+</html>
