@@ -29,7 +29,8 @@ header .sub{font-size:12.5px;color:#A9C8B8;margin-top:2px}
 .casebar{background:var(--card);border-bottom:1px solid var(--rule);padding:11px 22px;display:flex;flex-wrap:wrap;gap:17px;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:3px}
 .field label{font-size:11px;letter-spacing:.08em;color:var(--ink-3);font-family:var(--mono)}
-.field input{border:1px solid var(--rule);border-radius:2px;padding:5px 7px;background:#fff}
+.field input,.field select{border:1px solid var(--rule);border-radius:2px;padding:5px 7px;background:#fff}
+.field select{height:31px}
 .field input[type=date]{font-family:var(--mono);font-size:13.5px}
 .field .w-sm{width:110px}.field .w-md{width:148px}
 .alert{margin-left:auto;font-size:13px;font-weight:600;padding:6px 11px;border-radius:2px;max-width:380px}
@@ -80,6 +81,7 @@ aside{position:sticky;top:0;height:100vh;border-left:1px solid var(--rule);backg
 
 .fixbox{margin-top:9px;background:var(--fix-bg);border:1px solid #E5C0AA;border-left:3px solid var(--fix);border-radius:2px;padding:10px 12px;display:none}
 .fixbox.show{display:block}
+.pvhint{font-size:12px;color:#7a4a1f;background:#fff;border:1px dashed #d8b48c;border-radius:2px;padding:3px 8px;margin-bottom:8px;font-weight:600}
 .fixbox .line{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .fixbox label{font-size:11px;font-family:var(--mono);letter-spacing:.06em;color:#8A5433;display:block;margin-bottom:2px}
 .fixbox select,.fixbox input[type=date]{border:1px solid #DDBBA6;border-radius:2px;padding:4px 6px;background:#fff}
@@ -209,7 +211,7 @@ aside h3 .count.zero{background:var(--pass)}
 
 <div class="casebar">
   <div class="field"><label>病歷號</label><input id="mrn" class="w-sm" placeholder="例 2246"></div>
-  <div class="field"><label>癌別</label><input id="dx" class="w-md" placeholder="例 子宮頸癌"></div>
+  <div class="field"><label>癌別</label><select id="dx" class="w-md"><option value="">選擇癌別…</option><option>子宮頸癌</option><option>卵巢癌</option><option>子宮內膜癌</option></select></div>
   <div class="field"><label>計畫書填寫日</label><input type="date" id="d_plan"></div>
   <div class="field"><label>首次治療日</label><input type="date" id="d_tx"></div>
   <div class="field"><label>團隊會議日</label><input type="date" id="d_mdt"></div>
@@ -243,24 +245,24 @@ const DATA=[
  {std:'2.2',title:'治療計畫書之訂定與執行',note:'計畫書日期須早於首次治療日',items:[
   {n:'治療計畫書',o:[[OK,'有計畫書'],[FIX,'無計畫書']],t:T_PLAN,w:O_CM,
    p:'查詢介面 →「計劃書」頁籤 → 右下【治療計劃】鈕，開啟完整癌症治療計畫書。頁籤左側「第一次書寫計畫書的日期」即為立案日。',
-   tp:'補立案：依首次治療前之臨床資料補建立本案治療計畫書，並註明補立案原因與依據。'},
+   tp:'補立案：依首次治療前之臨床資料補建立本案治療計畫書，並註明補立案原因與依據。',pv:'first',dd:'plan'},
   {n:'基本項目全數完整',o:[[OK,'完整'],[FIX,'不完整或有誤']],t:T_PLAN,w:O_CM,
    p:'治療計畫書「第一頁 基本資料」：原發 ICD10、本院組織／細胞病理診斷、Clinical TNM + Stage、預後因子‧共病‧癌症既往史（Past cancer history／ECOG／Medical history／Image study）。',
-   tp:'補正計畫書第一頁基本項目：臨床 TNM 分期、病理診斷、Performance status、Comorbidity、過去癌症病史、影像檢查。'},
+   tp:'補正計畫書第一頁基本項目：臨床 TNM 分期、病理診斷、Performance status、Comorbidity、過去癌症病史、影像檢查。',pv:'first',dd:'plan'},
   {n:'依治療指引訂定計畫書',o:[[OK,'有依指引'],[FIX,'未依指引且未說明']],t:T_MDT,w:O_DR,
    p:'院內網頁 → 申請與查詢 → 醫療事務類 → 癌症資源 → Guideline → 該癌別 guideline；同步指出指引中「能判斷臨床期別之主要檢查」（可順帶答 2.6）。',
-   tp:'補述未依院內診療指引之臨床理由（如病人身體狀況、共病、病人意願、指引未涵蓋之情境）。'},
+   tp:'補述未依院內診療指引之臨床理由（如病人身體狀況、共病、病人意願、指引未涵蓋之情境）。',dd:'mdt'},
   {n:'首療符合計畫書',o:[[OK,'符合'],[FIX,'不符合且未說明']],t:T_MDT,w:O_DR,
    p:'治療計畫書「第二頁 團隊會議及治療計畫」：核對術式／regimen／dose 與日期，須早於首次治療日。',
-   tp:'補述首次治療與原訂計畫書不一致之原因，並註明變更之決策依據與日期。'},
+   tp:'補述首次治療與原訂計畫書不一致之原因，並註明變更之決策依據與日期。',dd:'mdt'},
   {n:'復發／原訂治療改變時已更新計畫書',o:[[OK,'已更新'],[FIX,'有改變但未更新'],[NA,'無須更新']],t:T_PLAN,w:O_CM,
    p:'查詢介面 →「計劃書」頁籤 →「治療計畫及討論要點」清單逐列看：每次「依治療反應變更」「維持…續前次治療」應各有一列與日期。',
-   tp:'補立動態治療計畫書：載明本次治療改變之日期、原因與變更後之預定治療（術式／regimen／dose）。'}]},
+   tp:'補立動態治療計畫書：載明本次治療改變之日期、原因與變更後之預定治療（術式／regimen／dose）。'}],pv:'dyn'},
 
  {std:'2.3',title:'化學治療處方',note:'請相關醫師協助回答',items:[
   {n:'首療處方符合處方集內容',o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無藥物治療']],t:T_MDT,w:O_DR,
    p:'查詢介面 → 右下【化療藥歷】：開立時間／Protocol／Cycle／來源／醫師；下半部逐項藥品、單次劑量、mg/m²、實際用量、途徑。現場另備紙本癌症治療藥物處方，亦可於癌症資源網查詢。',
-   tp:'補述處方與院內處方集不同之臨床理由（劑量調整原因、腎肝功能、毒性反應、體表面積換算）。'},
+   tp:'補述處方與院內處方集不同之臨床理由（劑量調整原因、腎肝功能、毒性反應、體表面積換算）。',dd:'mdt'},
   {n:'首療處方符合開立格式',o:[[OK,'符合'],[FIX,'不符合'],[NA,'無藥物治療']],t:T_IPD,w:O_NP,
    p:'門診醫囑 →「藥囑」頁 → 化療藥單／化療療程；住院 → 電子病歷選單 →【化療藥歷】，可見 Protocol、版次、Cycle／Day、Performance status、化療給藥流程。',
    tp:'補正化療處方開立格式：protocol 名稱、cycle、day、mg/m²、實際用量、給藥途徑與時間。'}]},
@@ -268,12 +270,12 @@ const DATA=[
  {std:'2.4',title:'多專科團隊討論',note:'',items:[
   {n:'討論結果呈現於病歷',o:[[OK,'有討論並呈現'],[FIX,'有討論未呈現結果'],[NA,'無討論或不適用']],t:T_MDT,w:O_CM,
    p:'查詢介面 →「計劃書」頁籤 →「團隊會議紀錄」區；或治療計畫書 →「團隊會議及治療計畫」→【電子檔】鈕 → 團隊會議記錄查詢(53TPMR)，可見會議日、討論類別、期別變更、團隊會議記錄與「結論」。',
-   tp:'補述團隊會議紀錄之「結論」欄位，並確認電子檔可自查詢介面點選開啟。'}]},
+   tp:'補述團隊會議紀錄之「結論」欄位，並確認電子檔可自查詢介面點選開啟。'}],dd:'mdt'},
 
  {std:'2.5',title:'必要提報事件（非 check list 欄位，自我確認用）',note:'',items:[
   {n:'符合提報條件之個案已提報',o:[[OK,'已提報'],[FIX,'符合條件但未提報'],[NA,'不符合提報條件']],t:T_MDT,w:O_CM,
    p:'請個管師或癌症中心人員確認是否曾提報，並調出癌委會相關會議紀錄。流程：癌症團隊主動提報／癌品病歷審查或癌登比對死亡檔 → 內部檢討填異常通報單 → 癌症中心逐月逐案審視 → 癌委會決議。',
-   tp:'請癌症中心補提供本案提報紀錄與癌委會會議紀錄；如未提報，請補填異常通報單並排入下次癌委會檢討。'}]},
+   tp:'請癌症中心補提供本案提報紀錄與癌委會會議紀錄；如未提報，請補填異常通報單並排入下次癌委會檢討。'}],dd:'mdt'},
 
  {std:'2.6',title:'分期記載與期別相關檢查',note:'固定位置＝病歷首頁「重大醫療」欄位',items:[
   {n:'臨床分期記載',o:[[OK,'有記載'],[FIX,'未記載']],t:T_FIRST,w:O_IT,
@@ -284,10 +286,10 @@ const DATA=[
    tp:'補登病理分期（pTNM／ypTNM 與 Stage），並註明對應之病理報告日期。'},
   {n:'首療前已依指引完成期別相關主要檢查',o:[[OK,'有依指引檢查'],[FIX,'未依指引或未說明'],[NA,'無檢查']],t:T_MDT,w:O_DR,
    p:'查詢介面 →「影像/分子」頁籤（左側依影像分類列件數），或右下【檢驗查詢】【檢查報告】。外院檢查若院內查無報告 → 補述於團隊會議紀錄。',
-   tp:'補述期別相關主要檢查之執行情形；外院檢查若院內查無報告，請將檢查名稱、日期、結果抄錄於團隊會議紀錄並註明「外院報告」。'},
+   tp:'補述期別相關主要檢查之執行情形；外院檢查若院內查無報告，請將檢查名稱、日期、結果抄錄於團隊會議紀錄並註明「外院報告」。',dd:'mdt'},
   {n:'分期修正回饋機制',o:[[OK,'有回饋紀錄'],[FIX,'無回饋紀錄'],[NA,'期別未變更']],t:T_MDT,w:O_CM,
    p:'團隊會議記錄查詢(53TPMR) → 右上「期別變更」欄位 = Y；系統會發 mail 通知主治醫師（寄件者 nouser@cgmh.org.tw），可調出信件畫面佐證。',
-   tp:'請癌症中心補提供期別變更之團隊會議建議紀錄與通知信件佐證。'}]},
+   tp:'請癌症中心補提供期別變更之團隊會議建議紀錄與通知信件佐證。'}],dd:'mdt'},
 
  {std:'2.7',title:'病歷正確詳實記載',note:'依實際治療方式勾選，未執行者免填',mod:true,items:[
   {n:'副作用／合併症記載',mod:'S',o:[[OK,'有記載'],[FIX,'未記載']],t:T_IPD,w:O_DR,
@@ -322,10 +324,10 @@ const DATA=[
    tp:'補記病程變化（復發、轉移、疾病進展）之發現日期、部位與依據。'},
   {n:'治療反應記載',o:[[OK,'有評估且有記載'],[FIX,'未評估或未記載'],[NA,'尚無須評估']],t:T_PLAN,w:O_DR,
    p:'查詢介面右上「癌病現況」區：治療反應評估日 / ICD10 / 結果（RECIST:PD、RECIST:SD、inevaluable…），逐列即為反應評估紀錄。',
-   tp:'補記腫瘤對治療之反應評估（RECIST：CR／PR／SD／PD／inevaluable）及評估日期。'},
+   tp:'補記腫瘤對治療之反應評估（RECIST：CR／PR／SD／PD／inevaluable）及評估日期。',pv:'dyn'},
   {n:'治療改變原因記載',o:[[OK,'有改變且有記載'],[FIX,'有改變但未記載'],[NA,'無改變']],t:T_PLAN,w:O_DR,
    p:'查詢介面 →「計劃書」頁籤 →「治療計畫及討論要點」右欄文字（依治療反應變更／維持…續前次治療），須與動態計畫書一致。',
-   tp:'補記治療改變之原因（依治療反應變更／因毒性變更／依病人意願），並與動態治療計畫書一致。'}]},
+   tp:'補記治療改變之原因（依治療反應變更／因毒性變更／依病人意願），並與動態治療計畫書一致。'}],pv:'dyn'},
 
  {std:'2.8',title:'病理（請病理科協助）',note:'',items:[
   {n:'報告發出前完成初診複閱',o:[[OK,'已複閱'],[FIX,'未複閱'],[NA,'無外院手術']],t:T_PATH,w:O_PATH,
@@ -415,7 +417,7 @@ DATA.forEach(sec=>{
     div.innerHTML=
       '<div class="row"><div class="name">'+label+'</div><div class="opts">'+opts+'</div></div>'+
       '<div class="path"><b>開啟路徑</b>'+hlPath(it.p)+'</div>'+
-      '<div class="fixbox">'+
+      '<div class="fixbox">'+(it.pv?'<div class="pvhint">'+(it.pv==="first"?"歸屬：首次立案計畫書（日期＝計畫書填寫日）":"歸屬：動態更新計畫書（日期＝該次治療改變日，請人工挑選）")+'</div>':'')+
         '<div class="line">'+
           '<div><label>補在哪一份文件</label><select class="f-t">'+TARGETS.map(t=>'<option'+(t===it.t?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
           '<div><label>該文件的日期</label><input type="date" class="f-d"></div>'+
@@ -429,13 +431,14 @@ DATA.forEach(sec=>{
       '</div>';
     box.appendChild(div);
 
-    const rec={key:key,std:sec.std,label:label,el:div,fx:div.querySelector('.fixbox'),tp:it.tp,val:null};
+    const rec={key:key,std:sec.std,label:label,el:div,fx:div.querySelector('.fixbox'),tp:it.tp,pv:it.pv||null,dd:it.dd||null,val:null};
     REG.push(rec);
     div.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{
       rec.val=r.value;
       rec.fx.classList.toggle('show',r.value===FIX);
       const c=rec.fx.querySelector('.f-c');
       if(r.value===FIX && !c.value) c.value=it.tp;
+      if(r.value===FIX){const df=rec.fx.querySelector('.f-d');if(!df.value && rec.dd){const map={plan:'d_plan',mdt:'d_mdt',tx:'d_tx'};df.value=document.getElementById(map[rec.dd]).value;}}
       touch();
     }));
     div.querySelectorAll('.f-t,.f-d,.f-w,.f-c').forEach(e=>e.addEventListener('input',touch));
@@ -476,7 +479,7 @@ function render(){
   const dx=document.getElementById('dx').value.trim();
   const ad=document.getElementById('d_audit').value;
   const tasks=REG.filter(r=>r.val===FIX&&!r.el.classList.contains('off')).map(r=>({
-    std:r.std,label:r.label,
+    std:r.std,label:r.label,pv:r.pv,
     t:r.fx.querySelector('.f-t').value,d:r.fx.querySelector('.f-d').value,
     w:r.fx.querySelector('.f-w').value,c:r.fx.querySelector('.f-c').value.trim()}));
   const active=REG.filter(r=>!r.el.classList.contains('off'));
@@ -486,23 +489,48 @@ function render(){
 
   const slip=document.getElementById('slip');
   if(!tasks.length){
-    slip.innerHTML='<div class="empty">目前無需補件項目。逐條勾選後，這裡會即時列出「哪一天、哪一份文件、補什麼內容、誰負責」。</div>';
+    slip.innerHTML='<div class="empty">目前無需補件項目。逐條勾選後，這裡會依「同一份文件」自動彙整：同一份計畫書（或同一份病歷首頁、同一次團隊會議紀錄）要補的內容會併成一則交辦訊息。</div>';
     return;
   }
+
+  // 依 文件+日期 分組（＝同一份文件），日期空白者歸「未指定」
+  const order=t=>{const i=TARGETS.indexOf(t);return i<0?99:i;};
+  const groups={};
+  tasks.forEach(t=>{
+    const dk=t.t+'||'+(t.d||'未指定');
+    (groups[dk]=groups[dk]||{t:t.t,d:t.d,items:[]}).items.push(t);
+  });
+  const keys=Object.keys(groups).sort((a,b)=>{
+    const ga=groups[a],gb=groups[b];
+    if(order(ga.t)!==order(gb.t))return order(ga.t)-order(gb.t);
+    return (ga.d||'~').localeCompare(gb.d||'~');
+  });
+
   let out='癌症診療品質認證 第二章 病歷抽審 — 補件交辦單\n';
   out+='病歷號：'+mrn+(dx?'　癌別：'+dx:'')+(ad?'　審查日：'+ad:'')+'\n';
-  out+='共 '+tasks.length+' 項待補\n'+'─'.repeat(34)+'\n\n';
-  OWNERS.forEach(w=>{
-    const g=tasks.filter(t=>t.w===w); if(!g.length) return;
-    out+='◆ '+w+'（'+g.length+' 項）\n';
-    g.forEach((t,i)=>{
-      out+=' '+(i+1)+'. 【基準 '+t.std+'　'+t.label+'】\n';
-      out+='    補在：'+t.t+(t.d?'（'+t.d.replace(/-/g,'/')+'）':'（日期未指定）')+'\n';
-      out+='    內容：'+(t.c||'（未填寫補述內容）')+'\n';
+  out+='共 '+tasks.length+' 項待補，分屬 '+keys.length+' 份文件\n';
+  out+='═'.repeat(30)+'\n\n';
+
+  keys.forEach((k,gi)=>{
+    const g=groups[k];
+    // 計畫書版本標註
+    let vtag='';
+    if(g.t==='治療計畫書'){
+      const pvs=[...new Set(g.items.map(x=>x.pv).filter(Boolean))];
+      if(pvs.length===1) vtag=pvs[0]==='first'?'（首次立案）':'（動態更新）';
+    }
+    // 負責單位
+    const ws=[...new Set(g.items.map(x=>x.w))];
+    const datestr=g.d?g.d.replace(/-/g,'/'):'日期未指定';
+    out+='▍〈'+g.t+'〉'+datestr+vtag+'　→ '+ws.join('、')+'\n';
+    out+='   同一份文件，請一併補入以下 '+g.items.length+' 項：\n';
+    g.items.forEach((t,i)=>{
+      out+='   '+(i+1)+') 【'+t.std+'】'+t.label+(ws.length>1?'（'+t.w+'）':'')+'\n';
+      out+='      '+(t.c||'（未填補述內容）')+'\n';
     });
-    out+='\n';
+    if(gi<keys.length-1) out+='\n'+'─'.repeat(30)+'\n\n';
   });
-  out+='─'.repeat(34)+'\n交辦人：______________　完成回覆：______________';
+  out+='\n'+'═'.repeat(30)+'\n交辦人：____________　完成回覆：____________';
   slip.textContent=out;
 }
 
