@@ -117,6 +117,35 @@ aside h3 .count.zero{background:var(--pass)}
   header,.casebar,.panel,main,.actions,.privacy{display:none!important}
   .wrap{display:block}aside{border:0;height:auto}#slip{font-size:12px;overflow:visible}
 }
+
+/* 路徑關鍵字高亮 */
+.path mark{background:#DCE9F1;color:#123;font-weight:700;font-family:var(--sans);
+  padding:0 4px;border-radius:2px;font-size:13.5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.path mark.click{background:#0E3B2C;color:#fff}
+.path mark.tab{background:#7A5230;color:#fff}
+.path b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#5E7B8C;display:block;margin-bottom:2px}
+/* 大字步驟流面板 */
+#p-routes{background:#EAF1EC}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.flow{grid-template-columns:1fr}}
+.fcard{background:#fff;border:1px solid var(--rule);border-radius:3px;padding:11px 13px}
+.fcard.wide{grid-column:1/-1}
+.fcard .tag{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;
+  background:var(--fix);padding:2px 9px;border-radius:2px;letter-spacing:.05em;margin-bottom:8px}
+.fcard .tag.g{background:var(--band)}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;line-height:1.9}
+.steps .s{background:#F0F4F0;border:1px solid #C9D6CC;border-radius:3px;padding:3px 10px;font-size:15px;font-weight:600}
+.steps .s.big{background:#0E3B2C;color:#fff;font-size:16px;border-color:transparent;padding:4px 13px}
+.steps .arw{color:#9AA;font-weight:700;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tabs .tb{border:1px solid #C9D6CC;border-radius:2px;padding:3px 11px;font-size:14px;font-weight:600;background:#F7F9F7}
+.tabs .tb.hl{background:#7A5230;color:#fff;border-color:transparent}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.keys .k{border:1px solid #B9C6BD;border-radius:2px;padding:3px 10px;font-size:13.5px;background:#fff}
+.keys .k.hl{background:#0E3B2C;color:#fff;border-color:transparent;font-weight:700}
+.fnote{font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
+.fnote.warn{color:var(--fix);font-weight:600}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -140,15 +169,37 @@ aside h3 .count.zero{background:var(--pass)}
 
 <div class="panel" id="p-routes">
   <button class="close" onclick="togglePanel('routes')">&times;</button>
-  <h4>開啟癌症資訊查詢介面 — 三條路徑（教戰手冊 p.3–5）</h4>
-  <p class="route"><b>途徑1 電子病歷借閱</b>　團隊照護 → 治療中心 → 癌症中心 →【癌症資訊查詢介面】※種子負責醫師需先借病歷</p>
-  <p class="route"><b>途徑2 門診醫囑</b>　功能選單 → 團隊照護 → 治療中心 → 癌症中心 →【癌症資訊查詢介面】</p>
-  <p class="route"><b>途徑3 住院醫囑</b>　功能選單 → 團隊照護 → 治療中心 → 癌症中心 →【癌症資訊查詢介面】</p>
-  <p class="route"><b>診療指引</b>　院內網頁 → 申請與查詢 → 醫療事務類 → 癌症資源 → Guideline（診療guideline／化療protocol／RTguideline）※現場另備最新版紙本</p>
-  <p class="route"><b>查詢介面五個頁籤</b>　病理/基因　手術/放療　影像/分子　計劃書　＋右上「癌病現況」（RECIST）</p>
-  <p class="route"><b>右下功能鍵</b>　化療藥歷　電子病歷　檢驗查詢　檢查報告　治療計劃　用藥彙總　診斷彙總</p>
-  <p class="route" style="color:var(--fix)"><b>現場策略</b>　主動引導委員照 2.1→2.10 順序看，不要等委員問了才找。</p>
-</div>
+  <h4>開啟「癌症資訊查詢介面」 — 現場照著點（教戰手冊 p.3–5）</h4>
+  <div class="flow">
+    <div class="fcard">
+      <span class="tag">途徑 1　電子病歷借閱</span>
+      <div class="steps"><span class="s">團隊照護</span><span class="arw">›</span><span class="s">治療中心</span><span class="arw">›</span><span class="s">癌症中心</span><span class="arw">›</span><span class="s big">癌症資訊查詢介面</span></div>
+      <p class="fnote warn">※ 種子負責醫師需先「借病歷」才點得開</p>
+    </div>
+    <div class="fcard">
+      <span class="tag">途徑 2　門診醫囑</span>
+      <div class="steps"><span class="s">功能選單</span><span class="arw">›</span><span class="s">團隊照護</span><span class="arw">›</span><span class="s">治療中心</span><span class="arw">›</span><span class="s">癌症中心</span><span class="arw">›</span><span class="s big">癌症資訊查詢介面</span></div>
+    </div>
+    <div class="fcard">
+      <span class="tag">途徑 3　住院醫囑</span>
+      <div class="steps"><span class="s">功能選單</span><span class="arw">›</span><span class="s">團隊照護</span><span class="arw">›</span><span class="s">治療中心</span><span class="arw">›</span><span class="s">癌症中心</span><span class="arw">›</span><span class="s big">癌症資訊查詢介面</span></div>
+    </div>
+    <div class="fcard">
+      <span class="tag g">診療指引 Guideline</span>
+      <div class="steps"><span class="s">院內網頁</span><span class="arw">›</span><span class="s">申請與查詢</span><span class="arw">›</span><span class="s">醫療事務類</span><span class="arw">›</span><span class="s">癌症資源</span><span class="arw">›</span><span class="s big">Guideline</span></div>
+      <p class="fnote">診療guideline ／ 化療protocol ／ RTguideline　※現場另備最新版紙本</p>
+    </div>
+    <div class="fcard wide">
+      <span class="tag g">進入介面後 — 五個頁籤</span>
+      <div class="tabs"><span class="tb">病理/基因</span><span class="tb">手術/放療</span><span class="tb">影像/分子</span><span class="tb hl">計劃書</span><span class="tb hl">＋右上 癌病現況（RECIST）</span></div>
+    </div>
+    <div class="fcard wide">
+      <span class="tag g">右下功能鍵</span>
+      <div class="keys"><span class="k hl">化療藥歷</span><span class="k">電子病歷</span><span class="k">檢驗查詢</span><span class="k">檢查報告</span><span class="k hl">治療計劃</span><span class="k">用藥彙總</span><span class="k">診斷彙總</span></div>
+      <p class="fnote warn">現場策略：主動引導委員照 2.1 → 2.10 順序看，不要等委員問了才找。</p>
+    </div>
+  </div>
+</div></div>
 
 <div class="panel" id="p-saves">
   <button class="close" onclick="togglePanel('saves')">&times;</button>
@@ -313,6 +364,29 @@ const TARGETS=[T_PLAN,T_MDT,T_OPD,T_IPD,T_FIRST,T_RT,T_PATH,'其他'];
 const CASEF=['mrn','dx','d_plan','d_tx','d_mdt','d_audit'];
 const KEY='cqa_ch2_cases_v1', DKEY='cqa_ch2_draft_v1';
 
+/* 路徑關鍵字自動高亮 */
+const KW_CLICK=['癌症資訊查詢介面','治療計劃','化療藥歷','檢查報告','檢驗查詢','電子病歷','用藥彙總','診斷彙總','電子檔','放射診斷報告意見溝通','病歷首頁','重大醫療','癌病現況'];
+const KW_TAB=['病理/基因','手術/放療','影像/分子','計劃書'];
+const KW_HL=['團隊照護','治療中心','癌症中心','功能選單','癌症資源','Guideline','診療guideline','化療protocol','RTguideline','資源查詢網','評鑑雲','團隊會議記錄查詢(53TPMR)','53TPMR','團隊會議及治療計畫','治療計畫及討論要點','治療反應評估','RECIST','第一頁 基本資料','第二頁 團隊會議及治療計畫','期別變更','放射治療進度表','放射治療摘要','治療計劃','長庚 HiS','專科覆閱畫面','附件 2.9.3','外院報告'];
+function esc(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function hlPath(txt){
+  const tokens=[];
+  const stash=html=>{const id='\u0000'+tokens.length+'\u0001';tokens.push(html);return id;};
+  // 1) 【...】內容先抽出，整段當可點擊按鈕，之後不再被關鍵字比對
+  txt=txt.replace(/【([^】]+)】/g,(m,inner)=>stash('<mark class="click">'+inner+'</mark>'));
+  // 2) 其餘關鍵字，由長到短
+  const marks=[];
+  KW_CLICK.forEach(k=>marks.push([k,'click']));
+  KW_TAB.forEach(k=>marks.push([k,'tab']));
+  KW_HL.forEach(k=>marks.push([k,'']));
+  marks.sort((a,b)=>b[0].length-a[0].length);
+  marks.forEach(([k,cls])=>{
+    txt=txt.split(k).join(stash('<mark class="'+cls+'">'+k+'</mark>'));
+  });
+  // 3) 還原佔位符
+  tokens.forEach((v,i)=>{txt=txt.split('\u0000'+i+'\u0001').join(v);});
+  return txt;
+}
 let uid=0; const REG=[];
 const form=document.getElementById('form');
 
@@ -340,7 +414,7 @@ DATA.forEach(sec=>{
     it.o.forEach(o=>{opts+='<label class="opt v-'+o[0]+'"><input type="radio" name="'+id+'" value="'+o[0]+'"><span>'+o[1]+'</span></label>';});
     div.innerHTML=
       '<div class="row"><div class="name">'+label+'</div><div class="opts">'+opts+'</div></div>'+
-      '<div class="path"><b>開啟路徑</b>'+it.p+'</div>'+
+      '<div class="path"><b>開啟路徑</b>'+hlPath(it.p)+'</div>'+
       '<div class="fixbox">'+
         '<div class="line">'+
           '<div><label>補在哪一份文件</label><select class="f-t">'+TARGETS.map(t=>'<option'+(t===it.t?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
