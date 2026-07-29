@@ -145,6 +145,33 @@ aside h3 .count.zero{background:var(--pass)}
   .wrap{display:block}aside{border:0;height:auto}#slip{font-size:12px;overflow:visible}
 }
 
+/* ===== 引導說法總表：版面密度 ===== */
+/* 精簡：保留分區與色塊，字級與行高壓縮 */
+#ssbody{--ssz:1}
+#ssbody.d-slim{font-size:calc(11.5px*var(--ssz));line-height:1.6}
+#ssbody.d-slim .ssitem{padding:4px 8px 5px}
+#ssbody.d-slim .sshd{font-size:calc(12px*var(--ssz));margin-bottom:2px;line-height:1.4}
+#ssbody.d-slim .ssvar{font-size:calc(11.5px*var(--ssz));line-height:1.62;padding:3px 6px;margin-bottom:2px}
+#ssbody.d-slim .ssgl,#ssbody.d-slim .sspr{font-size:calc(10.5px*var(--ssz));padding:2px 5px;margin-bottom:2px;line-height:1.45}
+#ssbody.d-slim .sssec h5{font-size:calc(11px*var(--ssz));padding:3px 8px}
+
+/* 背誦卡：拿掉所有方框與內距，抬頭與指引頁碼併成同一行 */
+#ssbody.d-card{font-size:calc(10px*var(--ssz));line-height:1.52;columns:2;column-gap:16px;padding:6px 8px}
+#ssbody.d-card .sssec{break-inside:auto}
+#ssbody.d-card .sssec h5{position:static;font-size:calc(10px*var(--ssz));padding:2px 5px;margin:4px 0 2px;
+  letter-spacing:.02em;border-bottom:0;break-after:avoid}
+#ssbody.d-card .ssitem{padding:2px 0 3px;border-top:1px dotted var(--rule-2);break-inside:avoid}
+#ssbody.d-card .sshd{display:inline;font-size:calc(10.5px*var(--ssz));margin:0;line-height:1.5}
+#ssbody.d-card .sshd b{font-size:9px;padding:0 3px;margin-right:3px}
+#ssbody.d-card .ssgl{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 5px;
+  font-size:calc(9.5px*var(--ssz));color:#8A7A4E;line-height:1.5}
+#ssbody.d-card .ssgl i{display:none}
+#ssbody.d-card .ssvar{background:transparent;border:0;padding:0;margin:1px 0 0;
+  font-size:calc(10px*var(--ssz));line-height:1.52}
+#ssbody.d-card .ssvar:before{content:'› ';color:#8A7A4E;font-weight:700}
+#ssbody.d-card .ssvar .tg,#ssbody.d-card .sspr,#ssbody.d-card .ssnote,
+#ssbody.d-card .sspath,#ssbody.d-card .sstp{display:none}
+
 /* ===== 引導說法總表 ===== */
 .sspr{font-size:12px;color:var(--path-ink);background:var(--path-bg);border-left:3px solid #8FB0C6;
   padding:4px 8px;margin:0 0 6px;line-height:1.75}
@@ -188,7 +215,14 @@ aside h3 .count.zero{background:var(--pass)}
   body.psay #p-say .pbar,body.psay #p-say .close,body.psay #p-say .pnote{display:none!important}
   body.psay #p-say .pscroll{max-height:none;overflow:visible;border:0}
   body.psay .ssitem{break-inside:avoid;page-break-inside:avoid}
-  body.psay .sssec h5{position:static}
+  body.psay .sssec h5{position:static;break-after:avoid;page-break-after:avoid}
+  body.psay .ssmeta{font-size:9.5px;line-height:1.5;padding:0 0 4px;border:0;background:transparent}
+  body.psay #ssbody.d-card{column-gap:7mm;padding:0}
+  body.psay #ssbody.d-slim{font-size:calc(11px*var(--ssz))}
+  body.psay #ssbody.d-slim .ssitem{padding:3px 6px 4px}
+  body.psay #ssbody,body.psay .ssvar,body.psay .ssgl,body.psay .sspr,body.psay .sssec h5{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:9mm 8mm}
 }
 
 /* 路徑關鍵字高亮 */
@@ -380,6 +414,19 @@ aside h3 .count.zero{background:var(--pass)}
       <select id="smode"><option value="">不指定</option><option>手術</option><option>藥物治療</option><option>放射治療</option><option>CCRT</option></select></div>
     <div class="field"><label>顯示</label>
       <select id="sopt"><option value="all">全部說法（符合／不適用／待補）</option><option value="ok">只看「符合」說法（現場最常用）</option><option value="fix">只看「待補」說法</option></select></div>
+    <div class="field"><label>版面（影響列印頁數）</label>
+      <select id="sdense">
+        <option value="full">完整 — 螢幕閱讀，含現場路徑與補件內容</option>
+        <option value="slim">精簡 — 單欄小字，三種說法全留（約 5 頁）</option>
+        <option value="card">背誦卡 — 雙欄極簡，只留符合說法（約 2 頁）</option>
+      </select></div>
+    <div class="field"><label>字級</label>
+      <select id="sfs">
+        <option value="0.85">最小</option>
+        <option value="0.92">小</option>
+        <option value="1" selected>標準</option>
+        <option value="1.08">大</option>
+      </select></div>
     <label class="ck"><input type="checkbox" id="sspath" checked>含現場路徑</label>
     <div class="field"><label>&nbsp;</label>
       <div class="bset">
@@ -390,7 +437,8 @@ aside h3 .count.zero{background:var(--pass)}
   </div>
   <div class="ssmeta" id="ssmeta"></div>
   <div class="pscroll ssbox"><div id="ssbody"></div></div>
-  <p class="pnote">說法中<b>深色標記</b>＝系統已依癌別自動帶入（指引名稱、指引頁碼）；<span style="border-bottom:1px dashed #B7A76E">虛線</span>＝現場要自己填的空格（日期、protocol、病灶描述）。指引頁碼會跟著上方「首次治療別」切換路線；未選則列預設路線。</p>
+  <p class="pnote">說法中<b>深色標記</b>＝系統已依癌別自動帶入（指引名稱、指引頁碼）；<span style="border-bottom:1px dashed #B7A76E">虛線</span>＝現場要自己填的空格（日期、protocol、病灶描述）。指引頁碼會跟著上方「首次治療別」切換路線；未選則列預設路線。<br>
+  <b>要印成 2 頁</b>：版面選「背誦卡」，字級不夠再往下調一級；列印時把印表機的「縮放」設為 100%、邊界設最小、關掉頁首頁尾。</p>
 </div>
 
 <div class="panel" id="p-routes">
@@ -1104,6 +1152,10 @@ const GL_NORTS={
 
 function glMap(dx){return GLMAPS[dx||val('dx')]||{};}
 function glAnyKey(key){return Object.keys(GLMAPS).some(dx=>!!GLMAPS[dx][key]);}
+const GL_NORTS_SHORT={
+ '卵巢癌':'指引未涵蓋放療章節，總劑量／次數對照院內 RT guideline',
+ '子宮內膜癌':'指引有放療適應症（p.10、11、12、16）但未載劑量，總劑量／次數對照院內 RT guideline'};
+function glNortShort(dx){return GL_NORTS_SHORT[dx]||'總劑量／次數對照院內 RT guideline';}
 function glNort(dx){return GL_NORTS[dx||val('dx')]||'本癌別指引之放射治療章節尚未建檔，總劑量／次數請對照院內 <b>RT guideline</b>（紙本現場備妥）。';}
 function glDoc(dx){return GUIDE[dx===undefined?val('dx'):dx]||null;}
 function glSec(id,dx){const g=glDoc(dx); return g?g.sec.find(s=>s.id===id):null;}
@@ -1573,6 +1625,13 @@ function pProtoLine(dx){
   if(core.length) t+='。常翻：'+core.map(c=>'p.'+c.pg+' '+c.nm+' — '+c.role).join('；');
   return t;
 }
+/* 精簡版的處方集提示：只留範圍與最常翻的三支 */
+function pProtoShort(dx){
+  const cat=DX2CAT[dx]; if(!cat) return null;
+  const rg=pageRange(cat); if(!rg) return null;
+  const core=pCore(cat).slice(0,3).map(c=>'p.'+c.pg+' '+c.role);
+  return '處方集 p.'+rg.lo+'–'+rg.hi+'（跨癌別 p.48–50）'+(core.length?'｜'+core.join('、'):'');
+}
 /* 未選 protocol 時，說法裡的頁碼空格改帶該癌別的頁碼範圍 */
 function pHolePage(dx){
   const cat=DX2CAT[dx]; if(!cat) return '第 ＿＿ 頁';
@@ -1695,7 +1754,9 @@ const SSLAB={ok:'符合',na:'不適用',fix:'待補'};
 
 function ssFill(txt,dx,key,tx,plain){
   const g=glDoc(dx);
-  const m={DX:dx||null, GDOC:g?('《'+g.doc+'》'+g.ver):null,
+  const lean=(val('sdense')!=='full');
+  const m={DX:dx||null,
+           GDOC:g?(lean?('院內'+dx+'指引'):('《'+g.doc+'》'+g.ver)):null,
            GPAGE:(g&&key)?glPagesOf(key,dx,tx):null};
   return txt.replace(/\{(\w+)\}/g,(x,k)=>{
     const v=m[k];
@@ -1721,20 +1782,22 @@ function ssHead(dx){
 /* plain=true 產生純文字（給複製／下載），false 產生 HTML（給面板） */
 function ssBuild(plain){
   const dx=val('scat'), tx=val('smode'), only=val('sopt');
-  const wp=document.getElementById('sspath').checked;
+  const dens=val('sdense'), lean=(dens!=='full'), card=(dens==='card');
+  const wp=document.getElementById('sspath').checked&&!lean;
   const NL='\n';
   let h='';
   if(plain){
     h+='# 引導委員說法總表 — '+(dx||'（未選癌別）')+NL+NL;
     ssHead(dx).forEach(x=>{h+='- '+x+NL;});
     h+='- 首次治療別：'+(tx||'不指定（指引頁碼列預設路線）')+NL;
+    h+='- 版面：'+({full:'完整',slim:'精簡',card:'背誦卡'}[dens]||dens)+NL;
     h+='- 產生時間：'+new Date().toLocaleString('zh-TW')+NL+NL;
     h+='> 【】＝已依癌別自動帶入；〈〉＝現場要自己填的空格。'+NL+NL;
   }
   DATA.forEach(sec=>{
     if(plain) h+=NL+'---'+NL+NL+'## '+sec.std+'　'+sec.title+NL;
     else h+='<div class="sssec"><h5>'+sec.std+'　'+sec.title+'</h5>';
-    if(sec.note){ h+=plain?('*※ '+sec.note+'*'+NL):('<p class="ssnote">※ '+sec.note+'</p>'); }
+    if(sec.note&&!card){ h+=plain?('*※ '+sec.note+'*'+NL):('<p class="ssnote">※ '+sec.note+'</p>'); }
     sec.items.forEach((it,i)=>{
       const key=sec.std+'|'+it.n+'|'+(it.mod||'');
       const label=it.mod?(it.n+'（'+MODNAME[it.mod]+'）'):it.n;
@@ -1748,14 +1811,15 @@ function ssBuild(plain){
       /* 指引頁碼 */
       let gl;
       if(!dx||!GUIDE[dx]) gl='（尚未建檔）';
-      else if(glMap(dx)[key]==='NORT') gl=plain?glNort(dx).replace(/<[^>]+>/g,''):glNort(dx);
+      else if(glMap(dx)[key]==='NORT')
+        gl=lean?glNortShort(dx):(plain?glNort(dx).replace(/<[^>]+>/g,''):glNort(dx));
       else { const b=glBrief(key,dx,tx);
-             gl=b?((b.grp?'〔'+b.grp+'〕':'')+b.list):'本項不需對照診療指引'; }
+             gl=b?((b.grp?'〔'+b.grp+'〕':'')+(lean?b.pages:b.list)):(lean?'—':'本項不需對照診療指引'); }
       h+=plain?('- 診療指引：'+gl+NL):('<div class="ssgl"><i>診療指引</i>'+gl+'</div>');
       /* 會提到化療處方的項目，直接把處方集頁碼列出來 */
       const usesP = it.pg || (it.say && ['ok','na','fix'].some(k=>it.say[k]&&/\{P(NAME|CODE|PAGE)\}/.test(it.say[k])));
-      if(usesP){
-        const pl=pProtoLine(dx);
+      if(usesP&&!card){
+        const pl=lean?pProtoShort(dx):pProtoLine(dx);
         if(pl) h+=plain?('- 化療處方集：'+pl+NL):('<div class="sspr"><i>化療處方集</i>'+pl+'</div>');
       }
       if(it.say){
@@ -1767,10 +1831,10 @@ function ssBuild(plain){
           const body=ssFill(it.say[k],dx,key,tx,plain);
           if(plain){
             h+=NL+'**['+tag+']**'+NL+body+NL;
-            if(k==='fix'&&it.tp) h+=NL+'→ 交辦單補件內容：'+it.tp+NL;
+            if(k==='fix'&&it.tp&&!lean) h+=NL+'→ 交辦單補件內容：'+it.tp+NL;
           }else{
             h+='<div class="ssvar s-'+k+'"><span class="tg '+k+'">'+tag+'</span>'+hlPath(body);
-            if(k==='fix'&&it.tp) h+='<span class="sstp">→ 交辦單補件內容：'+it.tp+'</span>';
+            if(k==='fix'&&it.tp&&!lean) h+='<span class="sstp">→ 交辦單補件內容：'+it.tp+'</span>';
             h+='</div>';
           }
         });
@@ -1788,15 +1852,27 @@ function renderSayS(){
   const mt=document.getElementById('ssmeta');
   if(!dx){ mt.innerHTML='請先選擇癌別。';
            document.getElementById('ssbody').innerHTML=''; return; }
-  mt.innerHTML=ssHead(dx).map(x=>'・'+x).join('<br>');
-  document.getElementById('ssbody').innerHTML=ssBuild(false);
+  const dens=val('sdense');
+  mt.innerHTML=(dens==='card'?ssHead(dx).slice(0,1):ssHead(dx)).map(x=>'・'+x).join('<br>');
+  const bd=document.getElementById('ssbody');
+  bd.className='d-'+dens;
+  bd.style.setProperty('--ssz',val('sfs')||'1');
+  bd.innerHTML=ssBuild(false);
+  /* 背誦卡：只留「符合」說法；精簡版關掉現場路徑 */
+  const cb=document.getElementById('sspath');
+  cb.disabled=(dens!=='full');
+  cb.parentNode.style.opacity=(dens!=='full')?.45:1;
 }
 function initSayUI(){
   const sel=document.getElementById('scat');
   sel.add(new Option('選擇癌別…',''));
   Object.keys(GUIDE).forEach(k=>sel.add(new Option(k+(GUIDE[k]?'':'（未建檔）'),k)));
-  ['scat','smode','sopt','sspath'].forEach(id=>
+  ['scat','smode','sopt','sspath','sdense','sfs'].forEach(id=>
     document.getElementById(id).addEventListener('change',renderSayS));
+  document.getElementById('sdense').addEventListener('change',function(){
+    if(this.value==='card') document.getElementById('sopt').value='ok';
+    renderSayS();
+  });
 }
 function copySayS(){
   if(!val('scat')) return flash('請先選癌別');
