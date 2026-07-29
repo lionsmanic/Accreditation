@@ -146,6 +146,9 @@ aside h3 .count.zero{background:var(--pass)}
 }
 
 /* ===== 引導說法總表 ===== */
+.sspr{font-size:12px;color:var(--path-ink);background:var(--path-bg);border-left:3px solid #8FB0C6;
+  padding:4px 8px;margin:0 0 6px;line-height:1.75}
+.sspr i{font-style:normal;font-family:var(--mono);font-size:11px;color:#5E7E93;margin-right:5px}
 .ssmeta{background:#fff;border:1px solid var(--rule);border-bottom:0;padding:8px 11px;font-size:12.5px;color:var(--ink-2);line-height:1.8}
 .ssmeta b{font-family:var(--mono);color:var(--ink)}
 .ssbox{max-height:66vh}
@@ -1298,11 +1301,14 @@ function tokens(){
           D_PLAN:fe?fmtD(fe.d):null, D_LAST:le?fmtD(le.d):null};
 }
 function fillTokens(txt,rec){
-  const m=tokens(), g=glDoc();
+  const m=tokens(), g=glDoc(), dx=val('dx');
   m.GDOC = g?('《'+g.doc+'》'+g.ver):null;
   m.GPAGE = (rec&&g)?glPagesOf(rec.key):null;
-  return txt.replace(/\{(\w+)\}/g,(x,k)=>
-    m[k]?'<em class="fill">'+m[k]+'</em>':'<em class="hole">'+(HOLE[k]||k)+'</em>');
+  return txt.replace(/\{(\w+)\}/g,(x,k)=>{
+    if(m[k]) return '<em class="fill">'+m[k]+'</em>';
+    if(k==='PPAGE'&&DX2CAT[dx]) return '<em class="hole">'+pHolePage(dx)+'</em>';
+    return '<em class="hole">'+(HOLE[k]||k)+'</em>';
+  });
 }
 function renderSay(rec){
   const box=rec.sayEl; if(!box||!rec.say) return;
@@ -1327,7 +1333,12 @@ function pgLineHTML(){
   if(cross.length) h+='跨癌別<span class="pg">p.'+
     Math.min(...cross.map(r=>r[1]))+'–'+Math.max(...cross.map(r=>r[1]))+'</span>';
   if(pr) h+='<span class="sel">本案 '+pr[3]+'（'+pr[2]+'）→ 處方集<span class="pg">p.'+pr[1]+'</span></span>';
-  else if(cat) h+='<span class="sel" style="color:var(--fix);font-weight:600">↑ 上方選好「本案化療 protocol」，這裡會直接標出確切頁碼</span>';
+  else if(cat){
+    h+='<span class="sel" style="color:var(--fix);font-weight:600">↑ 上方選好「本案化療 protocol」，這裡會直接標出確切頁碼</span>';
+    const core=pCore(cat).slice().sort((a,b)=>a.pg-b.pg);
+    if(core.length) h+='<span class="sel" style="flex-basis:100%">常翻：'+
+      core.map(c=>'<b style="font-family:var(--mono)">p.'+c.pg+'</b> '+c.nm+'（'+c.role+'）').join('　')+'</span>';
+  }
   return h;
 }
 function renderPgLines(){
@@ -1532,8 +1543,42 @@ function pageRange(cat){
   const ps=l.map(r=>r[1]);
   return {lo:Math.min(...ps),hi:Math.max(...ps),n:l.length,cross:protoCross(cat)};
 }
-/* 各癌別最常翻的幾個 protocol（序號） */
-const PCORE={CX:[1,21],OV:[51,54,56],UT:[68,66]};
+/* 各癌別最常翻的 protocol（序號 + 用途），供說法與提示列直接帶頁碼 */
+const PCORE={
+ CX:[[1,'CCRT 同步化療首選'],[20,'cisplatin 不耐受時的 CCRT'],[21,'復發轉移第一線'],
+     [22,'復發轉移，腎功能不佳替代'],[6,'週療 Carbo＋Taxol'],[3,'小細胞神經內分泌癌']],
+ OV:[[51,'第一線標準 TC'],[56,'第一線＋Avastin'],[52,'Dose-dense weekly TC'],
+     [54,'Olaparib 維持'],[55,'Avastin 維持'],[58,'Olaparib＋Avastin 維持'],
+     [38,'鉑敏感復發 Carbo＋Gem'],[26,'鉑敏感復發 Carbo＋Lipodox'],
+     [25,'鉑抗藥復發 Lipodox 單藥'],[42,'惡性生殖細胞瘤 BEP']],
+ UT:[[68,'第一線標準 Taxol＋Carbo'],[67,'第一線 Taxol＋Cisplatin'],[66,'同步化放療'],
+     [63,'癌惡性肉瘤 MMMT'],[64,'癌惡性肉瘤 Carbo＋Ifos'],
+     [65,'子宮肉瘤 Gem＋Docetaxel'],[69,'子宮肉瘤 Ifos＋Adriamycin']]
+};
+/* 取某癌別的常翻 protocol（依頁碼排序） */
+function pCore(cat){
+  return (PCORE[cat]||[]).map(x=>{
+    const r=PROTO.find(y=>y[0]===x[0]);
+    return r?{pg:r[1],nm:r[3],code:r[2],role:x[1]}:null;
+  }).filter(Boolean);
+}
+/* 一行式的處方集頁碼摘要（範圍＋跨癌別＋常翻清單） */
+function pProtoLine(dx){
+  const cat=DX2CAT[dx]; if(!cat) return null;
+  const rg=pageRange(cat); if(!rg) return null;
+  let t=dx+' 的 protocol 在《05_婦癌團隊PROTOCOL_2026.03.05》 p.'+rg.lo+'–'+rg.hi+'（'+rg.n+' 個）';
+  const cx=(rg.cross||[]).map(r=>'p.'+r[1]+' '+r[3]);
+  if(cx.length) t+='；跨癌別另有 '+cx.join('、');
+  const core=pCore(cat).slice().sort((a,b)=>a.pg-b.pg);
+  if(core.length) t+='。常翻：'+core.map(c=>'p.'+c.pg+' '+c.nm+' — '+c.role).join('；');
+  return t;
+}
+/* 未選 protocol 時，說法裡的頁碼空格改帶該癌別的頁碼範圍 */
+function pHolePage(dx){
+  const cat=DX2CAT[dx]; if(!cat) return '第 ＿＿ 頁';
+  const rg=pageRange(cat); if(!rg) return '第 ＿＿ 頁';
+  return '第 ＿＿ 頁（'+dx+' p.'+rg.lo+'–'+rg.hi+'）';
+}
 function fillProtoSel(){
   const sel=document.getElementById('pro'), cur=sel.value, cat=DX2CAT[val('dx')];
   sel.innerHTML='';
@@ -1588,10 +1633,10 @@ function protoHint(){
     return;
   }
   const rg=pageRange(cat), pr=curProto();
-  const core=(PCORE[cat]||[]).map(n=>PROTO.find(r=>r[0]===n)).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+  const core=pCore(cat);
   let h='<span>'+dx+' 的化療 protocol 在《05_婦癌團隊PROTOCOL_2026.03.05》 <b>p.'+rg.lo+'–'+rg.hi+'</b>（'+rg.n+' 個）';
   if(pr) h+='　本案 '+pr[3]+' → <b>p.'+pr[1]+'</b>';
-  else if(core.length) h+='　常翻：'+core.map(r=>'p.'+r[1]+' '+r[3].replace(/（[^）]*）/g,'')).join('、');
+  else if(core.length) h+='　常翻：'+core.slice(0,4).map(c=>'p.'+c.pg+' '+c.nm).join('、');
   h+='</span><button onclick="togglePanel(\'proto\')">'+(pr?'換一個／看全部':'開啟 Protocol 速查')+'</button>';
   el.innerHTML=h;
 }
@@ -1655,7 +1700,7 @@ function ssFill(txt,dx,key,tx,plain){
   return txt.replace(/\{(\w+)\}/g,(x,k)=>{
     const v=m[k];
     if(v) return plain?('【'+v+'】'):('<em class="fill">'+v+'</em>');
-    const h=SSHOLE[k]||('〈'+k+'〉');
+    const h=(k==='PPAGE'&&DX2CAT[dx])?pHolePage(dx):(SSHOLE[k]||('〈'+k+'〉'));
     return plain?h:('<em class="hole">'+h+'</em>');
   });
 }
@@ -1668,11 +1713,8 @@ function ssHead(dx){
     if(st.length) L.push('委員最常翻：'+st.join('、'));
   } else L.push('診療指引：尚未建檔');
   if(cat){
-    const rg=pageRange(cat);
-    let t='化療處方集：《05_婦癌團隊PROTOCOL_2026.03.05》 p.'+rg.lo+'–'+rg.hi+'（'+rg.n+' 個 protocol）';
-    const core=(PCORE[cat]||[]).map(n=>PROTO.find(r=>r[0]===n)).filter(Boolean).sort((a,b)=>a[1]-b[1]);
-    if(core.length) t+='；常翻 '+core.map(r=>'p.'+r[1]+' '+r[3].replace(/（[^）]*）/g,'')).join('、');
-    L.push(t);
+    const pl=pProtoLine(dx);
+    if(pl) L.push('化療處方集：'+pl);
   }
   return L;
 }
@@ -1710,6 +1752,12 @@ function ssBuild(plain){
       else { const b=glBrief(key,dx,tx);
              gl=b?((b.grp?'〔'+b.grp+'〕':'')+b.list):'本項不需對照診療指引'; }
       h+=plain?('- 診療指引：'+gl+NL):('<div class="ssgl"><i>診療指引</i>'+gl+'</div>');
+      /* 會提到化療處方的項目，直接把處方集頁碼列出來 */
+      const usesP = it.pg || (it.say && ['ok','na','fix'].some(k=>it.say[k]&&/\{P(NAME|CODE|PAGE)\}/.test(it.say[k])));
+      if(usesP){
+        const pl=pProtoLine(dx);
+        if(pl) h+=plain?('- 化療處方集：'+pl+NL):('<div class="sspr"><i>化療處方集</i>'+pl+'</div>');
+      }
       if(it.say){
         ['ok','na','fix'].forEach(k=>{
           if(!it.say[k]) return;
