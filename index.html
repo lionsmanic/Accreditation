@@ -145,6 +145,49 @@ aside h3 .count.zero{background:var(--pass)}
   .wrap{display:block}aside{border:0;height:auto}#slip{font-size:12px;overflow:visible}
 }
 
+/* ===== 引導說法總表 ===== */
+.ssmeta{background:#fff;border:1px solid var(--rule);border-bottom:0;padding:8px 11px;font-size:12.5px;color:var(--ink-2);line-height:1.8}
+.ssmeta b{font-family:var(--mono);color:var(--ink)}
+.ssbox{max-height:66vh}
+.sssec h5{margin:0;padding:7px 11px;background:#EDE8DA;font-size:12.5px;letter-spacing:.06em;
+  font-family:var(--mono);color:#4A4126;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--rule)}
+.ssnote{margin:0;padding:5px 11px;font-size:12px;color:var(--ink-3);background:#FBFAF6}
+.ssitem{padding:9px 11px 11px;border-top:1px solid var(--rule-2)}
+.sshd{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.sshd b{font-family:var(--mono);font-size:11.5px;color:#fff;background:#6B5A2E;padding:1px 6px;
+  border-radius:2px;margin-right:6px;font-weight:700}
+.sspath{font-size:12px;color:var(--ink-2);margin:0 0 5px;line-height:1.8}
+.sspath i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-right:5px}
+.ssgl{font-size:12px;color:#6B5F38;background:#F7F4EA;border-left:3px solid #B7A76E;
+  padding:4px 8px;margin:0 0 6px;line-height:1.75}
+.ssgl i{font-style:normal;font-family:var(--mono);font-size:11px;color:#8A7A4E;margin-right:5px}
+.ssvar{margin:0 0 5px;padding:6px 9px;background:#F3F0E8;border-left:3px solid #8A7A4E;
+  border-radius:0 2px 2px 0;font-size:13.5px;line-height:1.95}
+.ssvar.s-na{background:#F1F2F1;border-left-color:var(--na)}
+.ssvar.s-fix{background:#FAF2EC;border-left-color:var(--fix)}
+.ssvar .tg{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:600;color:#fff;
+  padding:1px 7px;border-radius:2px;margin-right:7px;vertical-align:1.5px}
+.ssvar .tg.ok{background:var(--pass)}.ssvar .tg.na{background:var(--na)}.ssvar .tg.fix{background:var(--fix)}
+.ssvar .fill{font-style:normal;background:#DED4AC;color:#33301E;font-weight:700;padding:0 5px;border-radius:2px}
+.ssvar .hole{font-style:normal;color:#9A8C5E;border-bottom:1px dashed #B7A76E;padding:0 3px;font-size:12.5px}
+.sstp{display:block;margin-top:5px;font-size:12px;color:#8A4B22;border-top:1px dashed #D8C3AE;padding-top:4px;line-height:1.7}
+.pbar .bset{display:flex;gap:6px}
+.pbar .bset button{border:1px solid var(--rule);background:#fff;border-radius:2px;padding:5px 10px;
+  cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink)}
+.pbar .bset button:hover{background:#F0F4F7}
+.pbar .bset button.solid{background:var(--band);color:#fff;border-color:var(--band)}
+.pbar label.ck{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2);padding-bottom:6px}
+
+@media print{
+  body.psay header,body.psay .casebar,body.psay .docket,body.psay main,
+  body.psay .actions,body.psay .privacy,body.psay .wrap,body.psay .panel{display:none!important}
+  body.psay #p-say{display:block!important;padding:0;background:#fff}
+  body.psay #p-say .pbar,body.psay #p-say .close,body.psay #p-say .pnote{display:none!important}
+  body.psay #p-say .pscroll{max-height:none;overflow:visible;border:0}
+  body.psay .ssitem{break-inside:avoid;page-break-inside:avoid}
+  body.psay .sssec h5{position:static}
+}
+
 /* 路徑關鍵字高亮 */
 .path mark{background:#DCE9F1;color:#123;font-weight:700;font-family:var(--sans);
   padding:0 4px;border-radius:2px;font-size:13.5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -284,6 +327,7 @@ aside h3 .count.zero{background:var(--pass)}
     <button onclick="togglePanel('proto')">化療 Protocol 速查</button>
     <button onclick="togglePanel('guide')">診療指引頁碼速查</button>
     <button onclick="togglePanel('routes')">常用路徑速查</button>
+    <button onclick="togglePanel('say')">引導說法總表</button>
     <button class="solid" onclick="saveCase()">存檔本案</button>
     <button onclick="newCase()">開新案</button>
     <button onclick="togglePanel('saves')">已存案件 <span id="nsaved">0</span></button>
@@ -321,6 +365,29 @@ aside h3 .count.zero{background:var(--pass)}
   </div>
   <div class="pscroll"><table class="gtab" id="gtab"></table></div>
   <p class="pnote" id="gnote">頁碼＝指引 PDF 的實體頁次，與投影片右下角編號相同。</p>
+</div>
+
+<div class="panel" id="p-say">
+  <button class="close" onclick="togglePanel('say')">&times;</button>
+  <h4 id="sstitle">引導委員說法總表 — 一鍵生成全癌別逐條講稿</h4>
+  <div class="pbar">
+    <div class="field"><label>癌別</label>
+      <select id="scat"></select></div>
+    <div class="field"><label>首次治療別（決定指引頁碼路線）</label>
+      <select id="smode"><option value="">不指定</option><option>手術</option><option>藥物治療</option><option>放射治療</option><option>CCRT</option></select></div>
+    <div class="field"><label>顯示</label>
+      <select id="sopt"><option value="all">全部說法（符合／不適用／待補）</option><option value="ok">只看「符合」說法（現場最常用）</option><option value="fix">只看「待補」說法</option></select></div>
+    <label class="ck"><input type="checkbox" id="sspath" checked>含現場路徑</label>
+    <div class="field"><label>&nbsp;</label>
+      <div class="bset">
+        <button class="solid" onclick="copySayS()">複製全文</button>
+        <button onclick="dlSayS()">下載 .md</button>
+        <button onclick="printSayS()">列印／存 PDF</button>
+      </div></div>
+  </div>
+  <div class="ssmeta" id="ssmeta"></div>
+  <div class="pscroll ssbox"><div id="ssbody"></div></div>
+  <p class="pnote">說法中<b>深色標記</b>＝系統已依癌別自動帶入（指引名稱、指引頁碼）；<span style="border-bottom:1px dashed #B7A76E">虛線</span>＝現場要自己填的空格（日期、protocol、病灶描述）。指引頁碼會跟著上方「首次治療別」切換路線；未選則列預設路線。</p>
 </div>
 
 <div class="panel" id="p-routes">
@@ -1035,26 +1102,33 @@ const GL_NORTS={
 function glMap(dx){return GLMAPS[dx||val('dx')]||{};}
 function glAnyKey(key){return Object.keys(GLMAPS).some(dx=>!!GLMAPS[dx][key]);}
 function glNort(dx){return GL_NORTS[dx||val('dx')]||'本癌別指引之放射治療章節尚未建檔，總劑量／次數請對照院內 <b>RT guideline</b>（紙本現場備妥）。';}
-function glDoc(){return GUIDE[val('dx')]||null;}
-function glSec(id){const g=glDoc(); return g?g.sec.find(s=>s.id===id):null;}
+function glDoc(dx){return GUIDE[dx===undefined?val('dx'):dx]||null;}
+function glSec(id,dx){const g=glDoc(dx); return g?g.sec.find(s=>s.id===id):null;}
 function glEntries(key,dx){
   const m=glMap(dx)[key]; if(!m||m==='NORT') return [];
   const arr=Array.isArray(m)?m:[m];
   return arr.map(e=>typeof e==='string'?{g:'',ids:[e]}:e);
 }
 /* 依「首次治療別」把最相關的路線排到最前面 */
-function glGroups(key){
-  const gs=glEntries(key), tx=val('tx_mode');
+function glGroups(key,dx,tx){
+  const gs=glEntries(key,dx); tx=(tx===undefined)?val('tx_mode'):tx;
   if(!tx) return gs;
   const hit=gs.filter(x=>x.tx===tx), rest=gs.filter(x=>x.tx!==tx);
   return hit.concat(rest);
 }
-function glPagesOf(key){
-  const g=glDoc(); if(!g) return null;
-  const gs=glGroups(key); if(!gs.length) return null;
-  const use=gs[0].ids.length?gs[0].ids:[];      /* 說法只帶最相關的一組，避免整串頁碼 */
-  const ps=use.map(id=>glSec(id)).filter(Boolean).sort((x,y)=>x.lo-y.lo).map(x=>'p.'+x.p);
-  return ps.length?ps.join('、'):null;
+function glPagesOf(key,dx,tx){
+  const b=glBrief(key,dx,tx); return b?b.pages:null;
+}
+/* 取最相關那一組路線的頁碼＋章節名（說法只帶一組，避免整串頁碼） */
+function glBrief(key,dx,tx){
+  const g=glDoc(dx); if(!g) return null;
+  const gs=glGroups(key,dx,tx); if(!gs.length) return null;
+  const use=gs[0].ids&&gs[0].ids.length?gs[0].ids:[];
+  const ss=use.map(id=>glSec(id,dx)).filter(Boolean).sort((x,y)=>x.lo-y.lo);
+  if(!ss.length) return null;
+  return {grp:gs[0].g||'',
+          pages:ss.map(x=>'p.'+x.p).join('、'),
+          list:ss.map(x=>'p.'+x.p+'　'+x.t.replace('★ ','')).join('／')};
 }
 /* 反查：某章節服務哪些檢核項目（供速查面板標記） */
 function glStdsOf(id,dx){
@@ -1568,6 +1642,134 @@ function guideHint(){
     star.map(s=>'p.'+s.p+' '+s.t.replace('★ ','')).join('、')+
     '</span><button onclick="togglePanel(\'guide\')">開啟指引速查</button>';
 }
+/* ================= 引導說法總表（可一鍵生成／複製／列印） ================= */
+const SSHOLE={DX:'〈癌別〉',PNAME:'〈本案 protocol 名稱〉',PCODE:'〈protocol 代號〉',PPAGE:'〈處方集頁碼〉',
+  GDOC:'〈指引〉',GPAGE:'〈指引頁碼〉',D_TX:'〈首次治療日〉',D_DX:'〈診斷日〉',
+  D_PLAN:'〈立案日〉',D_LAST:'〈治療改變日〉'};
+const SSLAB={ok:'符合',na:'不適用',fix:'待補'};
+
+function ssFill(txt,dx,key,tx,plain){
+  const g=glDoc(dx);
+  const m={DX:dx||null, GDOC:g?('《'+g.doc+'》'+g.ver):null,
+           GPAGE:(g&&key)?glPagesOf(key,dx,tx):null};
+  return txt.replace(/\{(\w+)\}/g,(x,k)=>{
+    const v=m[k];
+    if(v) return plain?('【'+v+'】'):('<em class="fill">'+v+'</em>');
+    const h=SSHOLE[k]||('〈'+k+'〉');
+    return plain?h:('<em class="hole">'+h+'</em>');
+  });
+}
+function ssHead(dx){
+  const g=GUIDE[dx], cat=DX2CAT[dx];
+  const L=[];
+  if(g){
+    L.push('診療指引：《'+g.doc+'》'+g.ver+'，共 '+g.pages+' 頁（檔名 '+g.file+'）');
+    const st=g.sec.filter(x=>x.t.indexOf('★')===0).map(x=>'p.'+x.p+' '+x.t.replace('★ ',''));
+    if(st.length) L.push('委員最常翻：'+st.join('、'));
+  } else L.push('診療指引：尚未建檔');
+  if(cat){
+    const rg=pageRange(cat);
+    let t='化療處方集：《05_婦癌團隊PROTOCOL_2026.03.05》 p.'+rg.lo+'–'+rg.hi+'（'+rg.n+' 個 protocol）';
+    const core=(PCORE[cat]||[]).map(n=>PROTO.find(r=>r[0]===n)).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+    if(core.length) t+='；常翻 '+core.map(r=>'p.'+r[1]+' '+r[3].replace(/（[^）]*）/g,'')).join('、');
+    L.push(t);
+  }
+  return L;
+}
+/* plain=true 產生純文字（給複製／下載），false 產生 HTML（給面板） */
+function ssBuild(plain){
+  const dx=val('scat'), tx=val('smode'), only=val('sopt');
+  const wp=document.getElementById('sspath').checked;
+  const NL='\n';
+  let h='';
+  if(plain){
+    h+='# 引導委員說法總表 — '+(dx||'（未選癌別）')+NL+NL;
+    ssHead(dx).forEach(x=>{h+='- '+x+NL;});
+    h+='- 首次治療別：'+(tx||'不指定（指引頁碼列預設路線）')+NL;
+    h+='- 產生時間：'+new Date().toLocaleString('zh-TW')+NL+NL;
+    h+='> 【】＝已依癌別自動帶入；〈〉＝現場要自己填的空格。'+NL+NL;
+  }
+  DATA.forEach(sec=>{
+    if(plain) h+=NL+'---'+NL+NL+'## '+sec.std+'　'+sec.title+NL;
+    else h+='<div class="sssec"><h5>'+sec.std+'　'+sec.title+'</h5>';
+    if(sec.note){ h+=plain?('*※ '+sec.note+'*'+NL):('<p class="ssnote">※ '+sec.note+'</p>'); }
+    sec.items.forEach((it,i)=>{
+      const key=sec.std+'|'+it.n+'|'+(it.mod||'');
+      const label=it.mod?(it.n+'（'+MODNAME[it.mod]+'）'):it.n;
+      const no=sec.std+'-'+(i+1);
+      if(plain) h+=NL+'### '+no+'　'+label+NL;
+      else h+='<div class="ssitem"><div class="sshd"><b>'+no+'</b>'+label+'</div>';
+      if(wp&&it.p){
+        h+=plain?('- 現場路徑：'+it.p+NL)
+                :('<div class="sspath path"><i>現場路徑</i>'+hlPath(it.p)+'</div>');
+      }
+      /* 指引頁碼 */
+      let gl;
+      if(!dx||!GUIDE[dx]) gl='（尚未建檔）';
+      else if(glMap(dx)[key]==='NORT') gl=plain?glNort(dx).replace(/<[^>]+>/g,''):glNort(dx);
+      else { const b=glBrief(key,dx,tx);
+             gl=b?((b.grp?'〔'+b.grp+'〕':'')+b.list):'本項不需對照診療指引'; }
+      h+=plain?('- 診療指引：'+gl+NL):('<div class="ssgl"><i>診療指引</i>'+gl+'</div>');
+      if(it.say){
+        ['ok','na','fix'].forEach(k=>{
+          if(!it.say[k]) return;
+          if(only!=='all'&&only!==k) return;
+          const o=(it.o||[]).find(x=>x[0]===k);
+          const tag=SSLAB[k]+(o?('：'+o[1]):'');
+          const body=ssFill(it.say[k],dx,key,tx,plain);
+          if(plain){
+            h+=NL+'**['+tag+']**'+NL+body+NL;
+            if(k==='fix'&&it.tp) h+=NL+'→ 交辦單補件內容：'+it.tp+NL;
+          }else{
+            h+='<div class="ssvar s-'+k+'"><span class="tg '+k+'">'+tag+'</span>'+hlPath(body);
+            if(k==='fix'&&it.tp) h+='<span class="sstp">→ 交辦單補件內容：'+it.tp+'</span>';
+            h+='</div>';
+          }
+        });
+      }
+      if(!plain) h+='</div>';
+    });
+    if(!plain) h+='</div>';
+  });
+  return h;
+}
+function renderSayS(){
+  const dx=val('scat');
+  document.getElementById('sstitle').textContent=
+    '引導委員說法總表'+(dx?('　—　'+dx):'');
+  const mt=document.getElementById('ssmeta');
+  if(!dx){ mt.innerHTML='請先選擇癌別。';
+           document.getElementById('ssbody').innerHTML=''; return; }
+  mt.innerHTML=ssHead(dx).map(x=>'・'+x).join('<br>');
+  document.getElementById('ssbody').innerHTML=ssBuild(false);
+}
+function initSayUI(){
+  const sel=document.getElementById('scat');
+  sel.add(new Option('選擇癌別…',''));
+  Object.keys(GUIDE).forEach(k=>sel.add(new Option(k+(GUIDE[k]?'':'（未建檔）'),k)));
+  ['scat','smode','sopt','sspath'].forEach(id=>
+    document.getElementById(id).addEventListener('change',renderSayS));
+}
+function copySayS(){
+  if(!val('scat')) return flash('請先選癌別');
+  copyText(ssBuild(true),'已複製「'+val('scat')+'」全部引導說法');
+}
+function dlSayS(){
+  const dx=val('scat'); if(!dx) return flash('請先選癌別');
+  const b=new Blob([ssBuild(true)],{type:'text/markdown;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='引導委員說法_'+dx+'_'+new Date().toISOString().slice(0,10)+'.md';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  flash('已下載 '+dx+' 說法總表');
+}
+function printSayS(){
+  if(!val('scat')) return flash('請先選癌別');
+  document.body.classList.add('psay');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('psay'),800);
+}
+
 function copyText(t,msg){
   navigator.clipboard.writeText(t).then(()=>flash(msg||'已複製'),()=>{
     const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
@@ -1815,11 +2017,18 @@ document.getElementById('impf').addEventListener('change',ev=>{
 
 /* ---------- 其他 ---------- */
 function togglePanel(k){
-  ['proto','guide','routes','saves'].forEach(x=>{if(x!==k) document.getElementById('p-'+x).classList.remove('show');});
+  ['proto','guide','routes','saves','say'].forEach(x=>{if(x!==k) document.getElementById('p-'+x).classList.remove('show');});
   const el=document.getElementById('p-'+k);
   el.classList.toggle('show');
   if(k==='saves') renderSaves();
   if(k==='proto') renderProto();
+  if(k==='say'){
+    const sc=document.getElementById('scat');
+    if(!sc.value&&val('dx')&&GUIDE[val('dx')]!==undefined) sc.value=val('dx');
+    const sm=document.getElementById('smode');
+    if(!sm.value&&val('tx_mode')) sm.value=val('tx_mode');
+    renderSayS();
+  }
   if(k==='guide'){
     const gc=document.getElementById('gcat');
     if(!gc.value&&val('dx')&&GUIDE[val('dx')]!==undefined) gc.value=val('dx');
@@ -1850,7 +2059,7 @@ function flash(msg){
 /* ---------- 啟動 ---------- */
 DOCK={ev:[{d:'',kind:'首次立案',note:''}]};
 initProtoUI(); fillProtoSel(); renderProto();
-initGuideUI(); renderGuide(); guideHint();
+initGuideUI(); renderGuide(); guideHint(); initSayUI();
 renderDock(); refreshDates(); syncMods(); timeline(); render(); protoHint(); renderPgLines(); renderAllGl(); renderSaves(); curLabel();
 if(!document.getElementById('d_audit').value) document.getElementById('d_audit').value=todayStr();
 if(!STORE_OK){document.getElementById('privacy').innerHTML='<span style="color:#B3491C">此環境不支援本機儲存 —— 請用「下載本案／讀取檔案」保存。</span>';}
