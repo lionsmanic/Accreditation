@@ -146,14 +146,29 @@ aside h3 .count.zero{background:var(--pass)}
 }
 
 /* ===== 引導說法總表：版面密度 ===== */
-/* 精簡：保留分區與色塊，字級與行高壓縮 */
+/* 完整·雙欄：三種說法與補件內容全留，但拿掉方框、抬頭與指引併行、雙欄 */
 #ssbody{--ssz:1}
-#ssbody.d-slim{font-size:calc(11.5px*var(--ssz));line-height:1.6}
-#ssbody.d-slim .ssitem{padding:4px 8px 5px}
-#ssbody.d-slim .sshd{font-size:calc(12px*var(--ssz));margin-bottom:2px;line-height:1.4}
-#ssbody.d-slim .ssvar{font-size:calc(11.5px*var(--ssz));line-height:1.62;padding:3px 6px;margin-bottom:2px}
-#ssbody.d-slim .ssgl,#ssbody.d-slim .sspr{font-size:calc(10.5px*var(--ssz));padding:2px 5px;margin-bottom:2px;line-height:1.45}
-#ssbody.d-slim .sssec h5{font-size:calc(11px*var(--ssz));padding:3px 8px}
+#ssbody.d-dense{font-size:calc(10px*var(--ssz));line-height:1.52;columns:2;column-gap:16px;padding:6px 8px}
+#ssbody.d-dense .sssec{break-inside:auto}
+#ssbody.d-dense .sssec h5{position:static;font-size:calc(10px*var(--ssz));padding:2px 5px;margin:5px 0 2px;
+  letter-spacing:.02em;border-bottom:0;break-after:avoid}
+#ssbody.d-dense .ssnote{font-size:calc(9px*var(--ssz));padding:1px 5px;background:transparent;line-height:1.45}
+#ssbody.d-dense .ssitem{padding:3px 0 4px;border-top:1px dotted var(--rule-2);break-inside:avoid}
+#ssbody.d-dense .sshd{display:inline;font-size:calc(10.5px*var(--ssz));margin:0;line-height:1.5}
+#ssbody.d-dense .sshd b{font-size:9px;padding:0 3px;margin-right:3px}
+#ssbody.d-dense .ssgl{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 5px;
+  font-size:calc(9.5px*var(--ssz));color:#8A7A4E;line-height:1.5}
+#ssbody.d-dense .ssgl i{display:none}
+#ssbody.d-dense .sspath{font-size:calc(9px*var(--ssz));margin:1px 0 0;line-height:1.45}
+#ssbody.d-dense .sspath i{display:none}
+#ssbody.d-dense .sspr{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 5px;
+  font-size:calc(9.5px*var(--ssz));color:#5E7E93;line-height:1.5}
+#ssbody.d-dense .sspr i{display:none}
+#ssbody.d-dense .ssvar{background:transparent;border-left-width:2px;border-radius:0;
+  padding:0 0 0 5px;margin:2px 0 0;font-size:calc(10px*var(--ssz));line-height:1.52}
+#ssbody.d-dense .ssvar .tg{font-size:calc(8.5px*var(--ssz));padding:0 4px;margin-right:4px;vertical-align:1px}
+#ssbody.d-dense .sstp{font-size:calc(9px*var(--ssz));margin-top:2px;padding-top:2px;line-height:1.45}
+#ssbody.d-dense .hole,#ssbody.d-dense .fill{font-size:inherit}
 
 /* 背誦卡：拿掉所有方框與內距，抬頭與指引頁碼併成同一行 */
 #ssbody.d-card{font-size:calc(10px*var(--ssz));line-height:1.52;columns:2;column-gap:16px;padding:6px 8px}
@@ -218,8 +233,7 @@ aside h3 .count.zero{background:var(--pass)}
   body.psay .sssec h5{position:static;break-after:avoid;page-break-after:avoid}
   body.psay .ssmeta{font-size:9.5px;line-height:1.5;padding:0 0 4px;border:0;background:transparent}
   body.psay #ssbody.d-card{column-gap:7mm;padding:0}
-  body.psay #ssbody.d-slim{font-size:calc(11px*var(--ssz))}
-  body.psay #ssbody.d-slim .ssitem{padding:3px 6px 4px}
+  body.psay #ssbody.d-dense{column-gap:7mm;padding:0}
   body.psay #ssbody,body.psay .ssvar,body.psay .ssgl,body.psay .sspr,body.psay .sssec h5{
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{margin:9mm 8mm}
@@ -416,9 +430,9 @@ aside h3 .count.zero{background:var(--pass)}
       <select id="sopt"><option value="all">全部說法（符合／不適用／待補）</option><option value="ok">只看「符合」說法（現場最常用）</option><option value="fix">只看「待補」說法</option></select></div>
     <div class="field"><label>版面（影響列印頁數）</label>
       <select id="sdense">
-        <option value="full">完整 — 螢幕閱讀，含現場路徑與補件內容</option>
-        <option value="slim">精簡 — 單欄小字，三種說法全留（約 5 頁）</option>
-        <option value="card">背誦卡 — 雙欄極簡，只留符合說法（約 2 頁）</option>
+        <option value="full">完整 — 單欄大字，螢幕閱讀用（17 頁）</option>
+        <option value="dense">完整·雙欄 — 三種說法＋補件內容一句不少（3 頁）</option>
+        <option value="card">背誦卡 — 只留「符合」說法（2 頁）</option>
       </select></div>
     <div class="field"><label>字級</label>
       <select id="sfs">
@@ -438,7 +452,7 @@ aside h3 .count.zero{background:var(--pass)}
   <div class="ssmeta" id="ssmeta"></div>
   <div class="pscroll ssbox"><div id="ssbody"></div></div>
   <p class="pnote">說法中<b>深色標記</b>＝系統已依癌別自動帶入（指引名稱、指引頁碼）；<span style="border-bottom:1px dashed #B7A76E">虛線</span>＝現場要自己填的空格（日期、protocol、病灶描述）。指引頁碼會跟著上方「首次治療別」切換路線；未選則列預設路線。<br>
-  <b>要印成 2 頁</b>：版面選「背誦卡」，字級不夠再往下調一級；列印時把印表機的「縮放」設為 100%、邊界設最小、關掉頁首頁尾。</p>
+  <b>要壓頁數</b>：選「完整·雙欄」＝90 段說法與補件內容一句不少，A4 三頁；選「背誦卡」＝只留 34 段符合說法，A4 兩頁。切換版面時字級會自動配好，不夠再手動微調。列印時印表機「縮放」設 100%、邊界最小、關掉頁首頁尾。</p>
 </div>
 
 <div class="panel" id="p-routes">
@@ -1783,14 +1797,14 @@ function ssHead(dx){
 function ssBuild(plain){
   const dx=val('scat'), tx=val('smode'), only=val('sopt');
   const dens=val('sdense'), lean=(dens!=='full'), card=(dens==='card');
-  const wp=document.getElementById('sspath').checked&&!lean;
+  const wp=document.getElementById('sspath').checked&&!card;
   const NL='\n';
   let h='';
   if(plain){
     h+='# 引導委員說法總表 — '+(dx||'（未選癌別）')+NL+NL;
     ssHead(dx).forEach(x=>{h+='- '+x+NL;});
     h+='- 首次治療別：'+(tx||'不指定（指引頁碼列預設路線）')+NL;
-    h+='- 版面：'+({full:'完整',slim:'精簡',card:'背誦卡'}[dens]||dens)+NL;
+    h+='- 版面：'+({full:'完整',dense:'完整·雙欄',card:'背誦卡'}[dens]||dens)+NL;
     h+='- 產生時間：'+new Date().toLocaleString('zh-TW')+NL+NL;
     h+='> 【】＝已依癌別自動帶入；〈〉＝現場要自己填的空格。'+NL+NL;
   }
@@ -1831,10 +1845,10 @@ function ssBuild(plain){
           const body=ssFill(it.say[k],dx,key,tx,plain);
           if(plain){
             h+=NL+'**['+tag+']**'+NL+body+NL;
-            if(k==='fix'&&it.tp&&!lean) h+=NL+'→ 交辦單補件內容：'+it.tp+NL;
+            if(k==='fix'&&it.tp&&!card) h+=NL+'→ 交辦單補件內容：'+it.tp+NL;
           }else{
             h+='<div class="ssvar s-'+k+'"><span class="tg '+k+'">'+tag+'</span>'+hlPath(body);
-            if(k==='fix'&&it.tp&&!lean) h+='<span class="sstp">→ 交辦單補件內容：'+it.tp+'</span>';
+            if(k==='fix'&&it.tp&&!card) h+='<span class="sstp">→ 交辦單補件內容：'+it.tp+'</span>';
             h+='</div>';
           }
         });
@@ -1853,15 +1867,16 @@ function renderSayS(){
   if(!dx){ mt.innerHTML='請先選擇癌別。';
            document.getElementById('ssbody').innerHTML=''; return; }
   const dens=val('sdense');
-  mt.innerHTML=(dens==='card'?ssHead(dx).slice(0,1):ssHead(dx)).map(x=>'・'+x).join('<br>');
+  mt.innerHTML=(dens==='full'?ssHead(dx):ssHead(dx).slice(0,dens==='card'?1:2))
+      .map(x=>'・'+x).join('<br>');
   const bd=document.getElementById('ssbody');
   bd.className='d-'+dens;
   bd.style.setProperty('--ssz',val('sfs')||'1');
   bd.innerHTML=ssBuild(false);
   /* 背誦卡：只留「符合」說法；精簡版關掉現場路徑 */
   const cb=document.getElementById('sspath');
-  cb.disabled=(dens!=='full');
-  cb.parentNode.style.opacity=(dens!=='full')?.45:1;
+  cb.disabled=(dens==='card');
+  cb.parentNode.style.opacity=(dens==='card')?.45:1;
 }
 function initSayUI(){
   const sel=document.getElementById('scat');
@@ -1870,7 +1885,12 @@ function initSayUI(){
   ['scat','smode','sopt','sspath','sdense','sfs'].forEach(id=>
     document.getElementById(id).addEventListener('change',renderSayS));
   document.getElementById('sdense').addEventListener('change',function(){
-    if(this.value==='card') document.getElementById('sopt').value='ok';
+    const v=this.value;
+    const opt=document.getElementById('sopt'), pth=document.getElementById('sspath'),
+          fsz=document.getElementById('sfs');
+    if(v==='card'){ opt.value='ok'; fsz.value='1'; }
+    else if(v==='dense'){ opt.value='all'; pth.checked=false; fsz.value='0.92'; }
+    else { opt.value='all'; pth.checked=true; fsz.value='1'; }
     renderSayS();
   });
 }
