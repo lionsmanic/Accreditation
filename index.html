@@ -44,13 +44,12 @@ header .sub{font-size:12.5px;color:#A9C8B8;margin-top:2px}
 .dk-head b{font-size:13.5px;letter-spacing:.03em}
 .dk-head .hint{font-size:12px;color:var(--ink-2)}
 .dk-head .toggle{margin-left:auto;border:1px solid var(--dock-rule);background:#fff;border-radius:2px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--dock-ink)}
-.dk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.dk-grid{grid-template-columns:1fr}}
+.dk-grid{display:block}
 .dk-col{background:#fff;border:1px solid var(--dock-rule);border-radius:2px;padding:9px 11px 10px}
 .dk-col h5{margin:0 0 7px;font-size:12px;font-family:var(--mono);letter-spacing:.08em;color:var(--dock-ink)}
 .dk-col h5 span{font-family:var(--sans);letter-spacing:0;color:var(--ink-3);font-weight:400;font-size:11.5px;margin-left:6px}
 .dkrow{display:flex;gap:6px;align-items:center;margin-bottom:5px}
-.dkrow input[type=date]{border:1px solid var(--rule);border-radius:2px;padding:3px 5px;font-family:var(--mono);font-size:13px;width:140px}
+.dkrow input[type=date]{border:1px solid var(--rule);border-radius:2px;padding:3px 5px;font-family:var(--mono);font-size:13px;width:150px;flex:0 0 auto}
 .dkrow select{border:1px solid var(--rule);border-radius:2px;padding:3px 5px;font-size:13px}
 .dkrow input[type=text]{border:1px solid var(--rule);border-radius:2px;padding:3px 6px;font-size:13px;flex:1;min-width:60px}
 .dkrow .del{border:0;background:transparent;color:var(--ink-3);cursor:pointer;font-size:16px;line-height:1;padding:0 3px}
@@ -248,20 +247,14 @@ aside h3 .count.zero{background:var(--pass)}
 
 <div class="docket">
   <div class="dk-head">
-    <b>本案文件清冊</b>
-    <span class="hint">照「計劃書」頁籤把實際存在的日期謄進來 —— 下方每一項需補件時，系統據此判定該補到哪一份。</span>
+    <b>本案文件清冊 — 治療計畫／團隊討論場次</b>
+    <span class="hint">同一天的治療計畫書與團隊會議紀錄為<b>同一筆</b>。照「計劃書」頁籤逐列謄入，下方每一項需補件時據此判定該補到哪一次。</span>
     <button class="toggle" onclick="toggleDock()" id="dktog">收合</button>
   </div>
   <div class="dk-grid" id="dkgrid">
     <div class="dk-col">
-      <h5>治療計畫書版本 <span>治療計畫及討論要點，逐列一筆</span></h5>
-      <div id="planrows"></div>
-      <button class="addrow" onclick="addPlan()">＋ 新增版本</button>
-    </div>
-    <div class="dk-col">
-      <h5>團隊會議紀錄 <span>53TPMR 查得的場次</span></h5>
-      <div id="mdtrows"></div>
-      <button class="addrow" onclick="addMdt()">＋ 新增會議</button>
+      <div id="evrows"></div>
+      <button class="addrow" onclick="addEv()">＋ 新增場次</button>
     </div>
   </div>
 </div>
@@ -283,36 +276,39 @@ aside h3 .count.zero{background:var(--pass)}
 
 <script>
 const OK='ok',FIX='fix',NA='na';
-const T_PLAN='治療計畫書',T_MDT='團隊會議紀錄',T_OPD='門診病歷',T_IPD='住院病歷',
+/* 院內 53TPMR 由治療計畫書進入，兩者為同一份文件的同一次事件，故合併為一種文件型別 */
+const T_PLAN='治療計畫書／團隊會議紀錄', T_MDT=T_PLAN,
+      T_OPD='門診病歷',T_IPD='住院病歷',
       T_FIRST='病歷首頁（重大醫療欄位）',T_RT='放射治療紀錄',T_PATH='病理報告';
 const O_CM='個管師',O_IT='資訊課',O_NP='專科護理師',O_DR='主治醫師',
       O_PATH='病理科',O_RAD='影像診斷科',O_RT='放射腫瘤科';
 
 /* cls：歸屬類別，決定系統如何推斷「該補到哪一份」
-   plan-first 首次立案計畫書 ／ plan-dyn 動態更新計畫書
-   mdt-first  首療前立案討論 ／ mdt-any 任一場團隊會議
-   front      病歷首頁固定位置（不分日期）
-   visit      該次門診／住院病歷 ／ report 該份報告      */
+   first  首次立案場次（計畫書＋該次團隊討論，須早於首療）
+   dyn    後續治療改變／復發場次
+   any    任一場次（預設掛最近一場）
+   front  病歷首頁固定位置（不分日期）
+   visit  該次門診／住院病歷　　report 該份報告               */
 const DATA=[
  {std:'2.2',title:'治療計畫書之訂定與執行',note:'計畫書日期須早於首次治療日',items:[
-  {n:'治療計畫書',o:[[OK,'有計畫書'],[FIX,'無計畫書']],t:T_PLAN,w:O_CM,cls:'plan-first',
+  {n:'治療計畫書',o:[[OK,'有計畫書'],[FIX,'無計畫書']],t:T_PLAN,w:O_CM,cls:'first',
    p:'查詢介面 →「計劃書」頁籤 → 右下【治療計劃】鈕，開啟完整癌症治療計畫書。頁籤左側「第一次書寫計畫書的日期」即為立案日。',
    tp:'補立案：依首次治療前之臨床資料補建立本案治療計畫書，並註明補立案原因與依據。'},
-  {n:'基本項目全數完整',o:[[OK,'完整'],[FIX,'不完整或有誤']],t:T_PLAN,w:O_CM,cls:'plan-first',
+  {n:'基本項目全數完整',o:[[OK,'完整'],[FIX,'不完整或有誤']],t:T_PLAN,w:O_CM,cls:'first',
    p:'治療計畫書「第一頁 基本資料」：原發 ICD10、本院組織／細胞病理診斷、Clinical TNM + Stage、預後因子‧共病‧癌症既往史（Past cancer history／ECOG／Medical history／Image study）。',
    tp:'補正計畫書第一頁基本項目：臨床 TNM 分期、病理診斷、Performance status、Comorbidity、過去癌症病史、影像檢查。'},
-  {n:'依治療指引訂定計畫書',o:[[OK,'有依指引'],[FIX,'未依指引且未說明']],t:T_MDT,w:O_DR,cls:'mdt-first',
+  {n:'依治療指引訂定計畫書',o:[[OK,'有依指引'],[FIX,'未依指引且未說明']],t:T_MDT,w:O_DR,cls:'first',
    p:'院內網頁 → 申請與查詢 → 醫療事務類 → 癌症資源 → Guideline → 該癌別 guideline；同步指出指引中「能判斷臨床期別之主要檢查」（可順帶答 2.6）。',
    tp:'補述未依院內診療指引之臨床理由（如病人身體狀況、共病、病人意願、指引未涵蓋之情境）。'},
-  {n:'首療符合計畫書',o:[[OK,'符合'],[FIX,'不符合且未說明']],t:T_MDT,w:O_DR,cls:'mdt-first',
+  {n:'首療符合計畫書',o:[[OK,'符合'],[FIX,'不符合且未說明']],t:T_MDT,w:O_DR,cls:'first',
    p:'治療計畫書「第二頁 團隊會議及治療計畫」：核對術式／regimen／dose 與日期，須早於首次治療日。',
    tp:'補述首次治療與原訂計畫書不一致之原因，並註明變更之決策依據與日期。'},
-  {n:'復發／原訂治療改變時已更新計畫書',o:[[OK,'已更新'],[FIX,'有改變但未更新'],[NA,'無須更新']],t:T_PLAN,w:O_CM,cls:'plan-dyn',
+  {n:'復發／原訂治療改變時已更新計畫書',o:[[OK,'已更新'],[FIX,'有改變但未更新'],[NA,'無須更新']],t:T_PLAN,w:O_CM,cls:'dyn',
    p:'查詢介面 →「計劃書」頁籤 →「治療計畫及討論要點」清單逐列看：每次「依治療反應變更」「維持…續前次治療」應各有一列與日期。',
    tp:'補立動態治療計畫書：載明本次治療改變之日期、原因與變更後之預定治療（術式／regimen／dose）。'}]},
 
  {std:'2.3',title:'化學治療處方',note:'請相關醫師協助回答',items:[
-  {n:'首療處方符合處方集內容',o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無藥物治療']],t:T_MDT,w:O_DR,cls:'mdt-first',
+  {n:'首療處方符合處方集內容',o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無藥物治療']],t:T_MDT,w:O_DR,cls:'first',
    p:'查詢介面 → 右下【化療藥歷】：開立時間／Protocol／Cycle／來源／醫師；下半部逐項藥品、單次劑量、mg/m²、實際用量、途徑。現場另備紙本癌症治療藥物處方，亦可於癌症資源網查詢。口服、荷爾蒙、標靶、免疫治療同屬癌症治療藥物處方，勾「無藥物治療」前請先確認。',
    tp:'補述處方與院內處方集不同之臨床理由（劑量調整原因、腎肝功能、毒性反應、體表面積換算）。'},
   {n:'首療處方符合開立格式',o:[[OK,'符合'],[FIX,'不符合'],[NA,'無藥物治療']],t:T_IPD,w:O_NP,cls:'visit',
@@ -320,12 +316,12 @@ const DATA=[
    tp:'補正化療處方開立格式：protocol 名稱、cycle、day、mg/m²、實際用量、稀釋液、給藥途徑與輸注時間。'}]},
 
  {std:'2.4',title:'多專科團隊討論',note:'',items:[
-  {n:'討論結果呈現於病歷',o:[[OK,'有討論並呈現'],[FIX,'有討論未呈現結果'],[NA,'無討論或不適用']],t:T_MDT,w:O_CM,cls:'mdt-any',
+  {n:'討論結果呈現於病歷',o:[[OK,'有討論並呈現'],[FIX,'有討論未呈現結果'],[NA,'無討論或不適用']],t:T_MDT,w:O_CM,cls:'any',
    p:'查詢介面 →「計劃書」頁籤 →「團隊會議紀錄」區；或治療計畫書 →「團隊會議及治療計畫」→【電子檔】鈕 → 團隊會議記錄查詢(53TPMR)，可見會議日、討論類別、期別變更、團隊會議記錄與「結論」。',
    tp:'補述團隊會議紀錄之「結論」欄位，並確認電子檔可自查詢介面點選開啟。'}]},
 
  {std:'2.5',title:'必要提報事件（非 check list 欄位，自我確認用）',note:'死亡個案務必先比對三項提報條件',items:[
-  {n:'符合提報條件之個案已提報',o:[[OK,'已提報'],[FIX,'符合條件但未提報'],[NA,'不符合提報條件']],t:T_MDT,w:O_CM,cls:'mdt-any',
+  {n:'符合提報條件之個案已提報',o:[[OK,'已提報'],[FIX,'符合條件但未提報'],[NA,'不符合提報條件']],t:T_MDT,w:O_CM,cls:'any',
    p:'提報條件（符合任一即須提報）：① 輔助／新輔助化療、根治性放療或 induction CCRT 治療期間，含療程結束 30 天內死亡　② 根治性手術或介入性治療 30 天內死亡，或超過 30 天但屬同一次住院　③ 癌症分期第 0~1 期於診斷日起一年內死亡（排除意外死亡）。流程：癌症團隊主動提報／癌品病歷審查或癌登比對死亡檔 → 內部檢討填異常通報單 → 癌症中心逐月逐案審視 → 癌委會決議。',
    tp:'請癌症中心補提供本案提報紀錄與癌委會會議紀錄；如未提報，請補填異常通報單並排入下次癌委會檢討。'}]},
 
@@ -336,10 +332,10 @@ const DATA=[
   {n:'病理分期記載（p 或 yp）',o:[[OK,'有記載'],[FIX,'未記載'],[NA,'無手術']],t:T_FIRST,w:O_DR,cls:'front',
    p:'同上「重大醫療」欄位；病理報告可自查詢介面 →「病理/基因」頁籤調出對照。病理分期至少須呈現 TNM 到第二碼；pre-OP CCRT 後手術者仍須同時有 initial 臨床分期。',
    tp:'補登病理分期（pTNM／ypTNM 與 Stage，至少到第二碼），並註明對應之病理報告日期。'},
-  {n:'首療前已依指引完成期別相關主要檢查',o:[[OK,'有依指引檢查'],[FIX,'未依指引或未說明'],[NA,'無檢查']],t:T_MDT,w:O_DR,cls:'mdt-first',
+  {n:'首療前已依指引完成期別相關主要檢查',o:[[OK,'有依指引檢查'],[FIX,'未依指引或未說明'],[NA,'無檢查']],t:T_MDT,w:O_DR,cls:'first',
    p:'查詢介面 →「影像/分子」頁籤（左側依影像分類列件數），或右下【檢驗查詢】【檢查報告】。外院檢查若院內查無報告 → 補述於團隊會議紀錄。',
    tp:'補述期別相關主要檢查之執行情形；外院檢查若院內查無報告，請將檢查名稱、日期、結果抄錄於團隊會議紀錄並註明「外院報告」。'},
-  {n:'分期修正回饋機制',o:[[OK,'有回饋紀錄'],[FIX,'無回饋紀錄'],[NA,'期別未變更']],t:T_MDT,w:O_CM,cls:'mdt-any',
+  {n:'分期修正回饋機制',o:[[OK,'有回饋紀錄'],[FIX,'無回饋紀錄'],[NA,'期別未變更']],t:T_MDT,w:O_CM,cls:'any',
    p:'團隊會議記錄查詢(53TPMR) → 右上「期別變更」欄位 = Y；系統會發 mail 通知主治醫師（寄件者 nouser@cgmh.org.tw），可調出信件畫面佐證。',
    tp:'請癌症中心補提供期別變更之團隊會議建議紀錄與通知信件佐證。'}]},
 
@@ -377,10 +373,10 @@ const DATA=[
   {n:'病程變化記載',o:[[OK,'有變化且有記載'],[FIX,'有變化但未記載'],[NA,'無變化']],t:T_OPD,w:O_DR,cls:'visit',
    p:'門診／住院病歷，佐以查詢介面「影像/分子」之影像報告日期。未復發者須明寫 CR／complete remission／NED；復發者不可僅貼檢查報告，須有主責醫師之綜合判斷。',
    tp:'補記病程變化（復發、轉移、疾病進展）之發現日期、部位與依據；未復發者補記 CR／NED 之判定。'},
-  {n:'治療反應記載',o:[[OK,'有評估且有記載'],[FIX,'未評估或未記載'],[NA,'尚無須評估']],t:T_PLAN,w:O_DR,cls:'plan-dyn',
+  {n:'治療反應記載',o:[[OK,'有評估且有記載'],[FIX,'未評估或未記載'],[NA,'尚無須評估']],t:T_PLAN,w:O_DR,cls:'dyn',
    p:'查詢介面右上「癌病現況」區：治療反應評估日 / ICD10 / 結果（RECIST:PD、RECIST:SD、inevaluable…），逐列即為反應評估紀錄。治療期間內至少一年須評估一次。',
    tp:'補記腫瘤對治療之反應評估（RECIST：CR／PR／SD／PD／inevaluable）及評估日期。'},
-  {n:'治療改變原因記載',o:[[OK,'有改變且有記載'],[FIX,'有改變但未記載'],[NA,'無改變']],t:T_PLAN,w:O_DR,cls:'plan-dyn',
+  {n:'治療改變原因記載',o:[[OK,'有改變且有記載'],[FIX,'有改變但未記載'],[NA,'無改變']],t:T_PLAN,w:O_DR,cls:'dyn',
    p:'查詢介面 →「計劃書」頁籤 →「治療計畫及討論要點」右欄文字（依治療反應變更／維持…續前次治療），須與動態計畫書一致。',
    tp:'補記治療改變之原因（依治療反應變更／因毒性變更／依病人意願），並與動態治療計畫書一致。'}]},
 
@@ -396,7 +392,7 @@ const DATA=[
   {n:'影像報告符合格式',o:[[OK,'符合'],[FIX,'不符合'],[NA,'外院影像／無院內檢查']],t:T_OPD,w:O_RAD,cls:'report',
    p:'查詢介面 →「影像/分子」頁籤 → 右下【檢查報告】→ 長庚 HiS 報告視窗（檢查目的及病程摘要／A／P）。「沒有」或 negative 的欄位須寫 nil 或（－），不可刪除。',
    tp:'補正癌症影像診斷報告之統一格式缺漏欄位；negative 項目以 nil 或（－）呈現，不得省略。'},
-  {n:'外院影像檢查記載',o:[[OK,'病歷或團隊紀錄有記載'],[FIX,'病歷沒有記載'],[NA,'無外院影像']],t:T_MDT,w:O_DR,cls:'mdt-any',
+  {n:'外院影像檢查記載',o:[[OK,'病歷或團隊紀錄有記載'],[FIX,'病歷沒有記載'],[NA,'無外院影像']],t:T_MDT,w:O_DR,cls:'any',
    p:'長庚 HiS 報告視窗右上【放射診斷報告意見溝通】鈕，可示範臨床↔影像雙向溝通機制。外院影像處理流程見附件 2.9.3：抄錄報告於病歷並註明「外院報告」→ 有疑義則諮詢放射科 → 仍有疑義提報團隊會議。',
    tp:'將外院影像檢查名稱、日期、報告重點抄錄於病歷並註明「外院報告」；如有疑義，補述諮詢放射科醫師之意見與後續處置。'}]},
 
@@ -417,61 +413,71 @@ const DATA=[
 
 const MODNAME={S:'手術',M:'藥物治療',R:'放射治療'};
 const OWNERS=[O_DR,O_CM,O_NP,O_IT,O_PATH,O_RAD,O_RT];
-const TARGETS=[T_PLAN,T_MDT,T_FIRST,T_OPD,T_IPD,T_RT,T_PATH,'其他'];
+const TARGETS=[T_PLAN,T_FIRST,T_OPD,T_IPD,T_RT,T_PATH,'其他'];
 const CASEF=['mrn','dx','d_dx','d_tx','tx_mode','d_audit'];
 const KEY='cqa_ch2_cases_v2', DKEY='cqa_ch2_draft_v2';
 
-/* ---------- 文件清冊狀態 ---------- */
-let DOCK={plan:[],mdt:[]};
+/* ---------- 文件清冊（治療計畫／團隊討論場次）---------- */
+let DOCK={ev:[]};
 const val=id=>document.getElementById(id).value;
 
-function firstPlan(){return DOCK.plan.filter(p=>p.kind==='首次立案'&&p.d).sort((a,b)=>a.d.localeCompare(b.d))[0]||null;}
-function dynPlans(){return DOCK.plan.filter(p=>p.kind==='動態更新'&&p.d).sort((a,b)=>a.d.localeCompare(b.d));}
-function mdtAll(){return DOCK.mdt.filter(m=>m.d).sort((a,b)=>a.d.localeCompare(b.d));}
-function mdtBefore(dt){const l=mdtAll().filter(m=>!dt||m.d<=dt);return l.length?l[l.length-1]:null;}
-function planLabel(d){const p=DOCK.plan.find(x=>x.d===d);return p?(p.kind==='首次立案'?'首次立案':'動態更新')+(p.note?'·'+p.note:''):'';}
-function mdtLabel(d){const m=DOCK.mdt.find(x=>x.d===d);return m&&m.note?m.note:'';}
+function normDock(dk){
+  if(!dk) return {ev:[]};
+  if(dk.ev) return {ev:dk.ev};
+  /* 相容舊版存檔：兩份清單合併，同日期併為一筆 */
+  const m={};
+  (dk.plan||[]).forEach(p=>{if(!p.d)return;
+    m[p.d]={d:p.d,kind:p.kind==='首次立案'?'首次立案':'治療改變／復發',note:p.note||''};});
+  (dk.mdt||[]).forEach(x=>{if(!x.d)return;
+    if(m[x.d]){if(x.note&&!m[x.d].note)m[x.d].note=x.note;}
+    else m[x.d]={d:x.d,kind:'其他討論',note:x.note||''};});
+  const ev=Object.values(m).sort((a,b)=>a.d.localeCompare(b.d));
+  if(ev.length&&!ev.some(e=>e.kind==='首次立案')) ev[0].kind='首次立案';
+  return {ev:ev.length?ev:[]};
+}
+function evAll(){return DOCK.ev.filter(e=>e.d).sort((a,b)=>a.d.localeCompare(b.d));}
+function firstEv(){return evAll().filter(e=>e.kind==='首次立案')[0]||null;}
+function dynEv(){return evAll().filter(e=>e.kind==='治療改變／復發');}
+function lastEv(){const l=evAll();return l.length?l[l.length-1]:null;}
+function evLabel(d){const e=DOCK.ev.find(x=>x.d===d);return e?e.kind+(e.note?'·'+e.note:''):'';}
 
-function dkRow(kind,i){
-  const r=DOCK[kind][i];
+function dkRow(i){
+  const r=DOCK.ev[i];
   const div=document.createElement('div');div.className='dkrow';
-  let h='<input type="date" value="'+(r.d||'')+'" data-k="'+kind+'" data-i="'+i+'" data-f="d">';
-  if(kind==='plan'){
-    h+='<select data-k="plan" data-i="'+i+'" data-f="kind">'+
-       ['首次立案','動態更新'].map(k=>'<option'+(k===r.kind?' selected':'')+'>'+k+'</option>').join('')+'</select>';
-    h+='<input type="text" placeholder="事件說明（如：復發後換線）" value="'+(r.note||'').replace(/"/g,'&quot;')+'" data-k="plan" data-i="'+i+'" data-f="note">';
-  }else{
-    h+='<input type="text" placeholder="討論主題（如：初診斷立案）" value="'+(r.note||'').replace(/"/g,'&quot;')+'" data-k="mdt" data-i="'+i+'" data-f="note">';
-  }
-  h+='<button class="del" title="刪除" data-del="'+kind+'|'+i+'">&times;</button>';
-  div.innerHTML=h;return div;
+  div.innerHTML=
+    '<input type="date" value="'+(r.d||'')+'" data-i="'+i+'" data-f="d">'+
+    '<select data-i="'+i+'" data-f="kind">'+
+      ['首次立案','治療改變／復發','其他討論'].map(k=>'<option'+(k===r.kind?' selected':'')+'>'+k+'</option>').join('')+
+    '</select>'+
+    '<input type="text" placeholder="說明（如：初診斷立案／復發後換線）" value="'+(r.note||'').replace(/"/g,'&quot;')+'" data-i="'+i+'" data-f="note">'+
+    '<button class="del" title="刪除" data-del="'+i+'">&times;</button>';
+  return div;
 }
 function renderDock(){
-  ['plan','mdt'].forEach(k=>{
-    const box=document.getElementById(k==='plan'?'planrows':'mdtrows');
-    box.innerHTML='';
-    if(!DOCK[k].length){
-      const p=document.createElement('p');p.className='dk-empty';
-      p.textContent=k==='plan'?'尚未謄入任何計畫書版本。':'尚未謄入任何團隊會議。';
-      box.appendChild(p);
-    }
-    DOCK[k].forEach((r,i)=>box.appendChild(dkRow(k,i)));
-  });
-  document.querySelectorAll('.dkrow [data-f]').forEach(el=>{
+  const box=document.getElementById('evrows');
+  box.innerHTML='';
+  if(!DOCK.ev.length){
+    const p=document.createElement('p');p.className='dk-empty';
+    p.textContent='尚未謄入任何場次。每一列＝一次治療計畫／團隊討論（同一天的計畫書與會議紀錄為同一筆）。';
+    box.appendChild(p);
+  }
+  DOCK.ev.forEach((r,i)=>box.appendChild(dkRow(i)));
+  box.querySelectorAll('[data-f]').forEach(el=>{
     el.addEventListener('input',e=>{
-      const t=e.target;DOCK[t.dataset.k][+t.dataset.i][t.dataset.f]=t.value;
+      const t=e.target;DOCK.ev[+t.dataset.i][t.dataset.f]=t.value;
       refreshDates();reinferAll();touch();
     });
   });
-  document.querySelectorAll('.dkrow [data-del]').forEach(b=>{
+  box.querySelectorAll('[data-del]').forEach(b=>{
     b.addEventListener('click',e=>{
-      const [k,i]=e.target.dataset.del.split('|');
-      DOCK[k].splice(+i,1);renderDock();refreshDates();reinferAll();touch();
+      DOCK.ev.splice(+e.target.dataset.del,1);renderDock();refreshDates();reinferAll();touch();
     });
   });
 }
-function addPlan(){DOCK.plan.push({d:'',kind:DOCK.plan.length?'動態更新':'首次立案',note:''});renderDock();refreshDates();}
-function addMdt(){DOCK.mdt.push({d:'',note:''});renderDock();refreshDates();}
+function addEv(){
+  DOCK.ev.push({d:'',kind:DOCK.ev.length?'治療改變／復發':'首次立案',note:''});
+  renderDock();refreshDates();
+}
 function toggleDock(){
   const g=document.getElementById('dkgrid'),b=document.getElementById('dktog');
   const hid=g.style.display==='none';g.style.display=hid?'':'none';b.textContent=hid?'收合':'展開';
@@ -480,38 +486,30 @@ function toggleDock(){
 /* ---------- 歸屬判定 ---------- */
 function infer(cls){
   const tx=val('d_tx');
-  if(cls==='plan-first'){
-    const p=firstPlan();
-    if(!p) return {t:T_PLAN,d:tx||'',isNew:true,tag:'須新建',
-      why:'清冊中查無首次立案計畫書。<b>須當場補立案</b>，日期應訂在首次治療日之前。'};
-    if(tx&&p.d>tx) return {t:T_PLAN,d:'',isNew:true,tag:'須新建',
-      why:'現有立案計畫書 '+p.d+' <b>晚於</b>首次治療日 '+tx+'，2.2 會失分。須另補一份<b>日期落在 '+tx+' 之前</b>的立案計畫書；請於下方指定回溯日期。'};
-    return {t:T_PLAN,d:p.d,isNew:false,tag:'增補',
-      why:'歸屬<b>首次立案計畫書（'+p.d+'）</b>。此標準下的各項缺失都會併到這一份。'};
+  if(cls==='first'){
+    const e=firstEv();
+    if(!e) return {t:T_PLAN,d:tx||'',isNew:true,tag:'須新建',
+      why:'清冊中查無首次立案場次。<b>須當場補立案</b>（計畫書與該次團隊討論紀錄同一天），日期須在首次治療日之前。'};
+    if(tx&&e.d>tx) return {t:T_PLAN,d:'',isNew:true,tag:'須新建',
+      why:'現有立案場次 '+e.d+' <b>晚於</b>首次治療日 '+tx+'，2.2 會失分。須另補一份<b>日期落在 '+tx+' 之前</b>的立案計畫書與討論紀錄；請於下方指定回溯日期。'};
+    return {t:T_PLAN,d:e.d,isNew:false,tag:'增補',
+      why:'歸屬<b>首次立案場次（'+e.d+(e.note?'·'+e.note:'')+'）</b>。2.2、2.3、2.6 掛在這一次的缺失都會併成同一則交辦。'};
   }
-  if(cls==='plan-dyn'){
-    const l=dynPlans();
+  if(cls==='dyn'){
+    const l=dynEv();
     if(!l.length) return {t:T_PLAN,d:'',isNew:true,tag:'須新建',
-      why:'清冊中無動態更新計畫書。<b>須新建</b>該次治療改變／復發之計畫書，日期＝治療改變當日。'};
-    const p=l[l.length-1];
-    return {t:T_PLAN,d:p.d,isNew:false,tag:'增補',
-      why:'暫掛<b>最近一份動態更新計畫書（'+p.d+(p.note?'·'+p.note:'')+'）</b>。'+
-           (l.length>1?'本案共 '+l.length+' 份動態版本，如屬其他次治療改變請於下方改選。':'')};
+      why:'清冊中無治療改變／復發場次。<b>須新建</b>該次動態治療計畫書並補團隊討論紀錄，日期＝治療改變當日。'};
+    const e=l[l.length-1];
+    return {t:T_PLAN,d:e.d,isNew:false,tag:'增補',
+      why:'暫掛<b>最近一次治療改變場次（'+e.d+(e.note?'·'+e.note:'')+'）</b>。'+
+           (l.length>1?'本案共 '+l.length+' 次，如屬其他次請於下方改選。':'')};
   }
-  if(cls==='mdt-first'){
-    const m=mdtBefore(tx);
-    if(!m) return {t:T_MDT,d:'',isNew:true,tag:'須新建',
-      why:'首次治療日前查無團隊會議紀錄。<b>須補立案討論</b>並補該次會議紀錄。'};
-    return {t:T_MDT,d:m.d,isNew:false,tag:'增補',
-      why:'歸屬<b>首療前最近一次團隊會議（'+m.d+(m.note?'·'+m.note:'')+'）</b> —— 即本案的立案討論場次。'};
-  }
-  if(cls==='mdt-any'){
-    const l=mdtAll();
-    if(!l.length) return {t:T_MDT,d:'',isNew:true,tag:'須新建',
-      why:'清冊中無團隊會議紀錄。須提下次團隊會議補討論並留紀錄。'};
-    const m=l[l.length-1];
-    return {t:T_MDT,d:m.d,isNew:false,tag:'增補',
-      why:'暫掛<b>最近一次團隊會議（'+m.d+(m.note?'·'+m.note:'')+'）</b>。如屬其他場次請於下方改選。'};
+  if(cls==='any'){
+    const e=lastEv();
+    if(!e) return {t:T_PLAN,d:'',isNew:true,tag:'須新建',
+      why:'清冊中無任何場次。須提下次團隊會議補討論並留紀錄。'};
+    return {t:T_PLAN,d:e.d,isNew:false,tag:'增補',
+      why:'暫掛<b>最近一次場次（'+e.d+(e.note?'·'+e.note:'')+'）</b>。如屬其他場次請於下方改選。'};
   }
   if(cls==='front') return {t:T_FIRST,d:'',isNew:false,tag:'增補',
     why:'病歷首頁「重大醫療」欄位是<b>單一固定位置</b>，不分日期；同屬此處的缺失一律併為一則。'};
@@ -521,18 +519,17 @@ function infer(cls){
 /* ---------- 日期控制項 ---------- */
 function dateCtrlHTML(cls,cur){
   if(cls==='front') return '<input type="date" class="f-d" disabled style="opacity:.4">';
-  if(cls==='plan-first'||cls==='plan-dyn'||cls==='mdt-first'||cls==='mdt-any')
-    return '<select class="f-d">'+dateOpts(cls,cur)+'</select>';
+  if(cls==='first'||cls==='dyn'||cls==='any')
+    return '<select class="f-d">'+dateOpts(cur)+'</select>';
   return '<input type="date" class="f-d" value="'+(cur||'')+'">';
 }
-function dateOpts(cls,cur){
-  let list=[];
-  if(cls.indexOf('plan')===0) list=DOCK.plan.filter(p=>p.d).sort((a,b)=>a.d.localeCompare(b.d))
-      .map(p=>({d:p.d,l:p.d+'　'+p.kind+(p.note?'·'+p.note:'')}));
-  else list=mdtAll().map(m=>({d:m.d,l:m.d+(m.note?'　'+m.note:'')}));
+function dateOpts(cur){
   let h='<option value="">— 未指定 —</option>';
-  list.forEach(x=>{h+='<option value="'+x.d+'"'+(x.d===cur?' selected':'')+'>'+x.l+'</option>';});
-  if(cur&&!list.some(x=>x.d===cur)) h+='<option value="'+cur+'" selected>'+cur+'（清冊外）</option>';
+  evAll().forEach(e=>{
+    const l=e.d+'　'+e.kind+(e.note?'·'+e.note:'');
+    h+='<option value="'+e.d+'"'+(e.d===cur?' selected':'')+'>'+l+'</option>';
+  });
+  if(cur&&!evAll().some(e=>e.d===cur)) h+='<option value="'+cur+'" selected>'+cur+'（清冊外）</option>';
   return h;
 }
 function refreshDates(){
@@ -662,16 +659,14 @@ CASEF.forEach(id=>document.getElementById(id).addEventListener('input',()=>{rein
 
 function timeline(){
   const dxd=val('d_dx'),tx=val('d_tx'),mode=val('tx_mode'),box=document.getElementById('timeline');
-  const fp=firstPlan(),fm=mdtBefore(tx),msgs=[];
-  if(tx&&!fm) msgs.push('首療前無團隊會議 → 須補立案討論');
-  if(tx&&!fp) msgs.push('無首次立案計畫書 → 須當場補立案');
-  if(fp&&tx&&fp.d>tx) msgs.push('立案計畫書（'+fp.d+'）晚於首療日（'+tx+'）→ 2.2 必失分');
-  if(fp&&dxd&&fp.d<dxd) msgs.push('立案計畫書早於診斷日 → 請確認分期是否已確立');
-  if(fm&&fp&&fm.d>fp.d) msgs.push('團隊討論晚於計畫書日 → 請確認立案順序');
+  const fe=firstEv(),msgs=[];
+  if(tx&&!fe) msgs.push('無首次立案場次 → 須當場補立案（計畫書＋團隊討論紀錄）');
+  if(fe&&tx&&fe.d>tx) msgs.push('立案場次（'+fe.d+'）晚於首療日（'+tx+'）→ 2.2 必失分');
+  if(fe&&dxd&&fe.d<dxd) msgs.push('立案早於診斷日 → 請確認分期是否已確立');
   if((mode==='藥物治療'||mode==='放射治療'||mode==='CCRT')&&tx)
     msgs.push('首療為'+mode+'，錨點請用此日而非手術日');
   if(msgs.length){box.className='alert warn';box.textContent='⚠ '+msgs.join('；');}
-  else if(tx&&fp){box.className='alert quiet';box.textContent='✓ 時序正常：'+(fm?fm.d+' 團隊討論 → ':'')+fp.d+' 立案 → '+tx+' 首療';}
+  else if(tx&&fe){box.className='alert quiet';box.textContent='✓ 時序正常：'+fe.d+' 立案討論 → '+tx+' 首療';}
   else{box.className='alert quiet';box.textContent='填入日期與文件清冊後自動比對時序';}
 }
 
@@ -715,8 +710,7 @@ function render(){
   keys.forEach((k,gi)=>{
     const g=groups[k];
     let vtag='';
-    if(g.t===T_PLAN&&g.d) vtag='（'+(planLabel(g.d)||'版本未登錄')+'）';
-    if(g.t===T_MDT&&g.d&&mdtLabel(g.d)) vtag='（'+mdtLabel(g.d)+'）';
+    if(g.t===T_PLAN&&g.d) vtag='（'+(evLabel(g.d)||'場次未登錄')+'）';
     const ws=[...new Set(g.items.map(x=>x.w))];
     const datestr=g.d?g.d.replace(/-/g,'/'):(g.t===T_FIRST?'固定欄位':'日期未指定');
     out+='▍〈'+g.t+'〉'+datestr+vtag+'　'+(g.isNew?'〔須新建〕':'〔增補〕')+'　→ '+ws.join('、')+'\n';
@@ -747,7 +741,7 @@ function collect(){
 function apply(s){
   if(!s) return;
   CASEF.forEach(f=>document.getElementById(f).value=(s.case&&s.case[f])||'');
-  DOCK=(s.dock&&s.dock.plan)?s.dock:{plan:[],mdt:[]};
+  DOCK=normDock(s.dock);
   renderDock();
   document.querySelectorAll('input[data-modtog]').forEach(i=>{
     if(s.mods&&s.mods[i.dataset.modtog]!==undefined) i.checked=s.mods[i.dataset.modtog];});
@@ -849,7 +843,7 @@ function downloadSlip(){
 }
 function resetAll(){
   if(!confirm('清空目前畫面？（已存到本機的紀錄不會被刪除）')) return;
-  apply({case:{},dock:{plan:[{d:'',kind:'首次立案',note:''}],mdt:[{d:'',note:''}]},mods:{S:true,M:true,R:true},items:{}});
+  apply({case:{},dock:{ev:[{d:'',kind:'首次立案',note:''}]},mods:{S:true,M:true,R:true},items:{}});
   document.getElementById('d_audit').value=todayStr();
   if(STORE_OK){try{localStorage.removeItem(DKEY);}catch(e){}}
   touch();
@@ -862,7 +856,7 @@ function flash(msg){
 }
 
 /* ---------- 啟動 ---------- */
-DOCK={plan:[{d:'',kind:'首次立案',note:''}],mdt:[{d:'',note:''}]};
+DOCK={ev:[{d:'',kind:'首次立案',note:''}]};
 renderDock(); refreshDates(); syncMods(); timeline(); render(); renderSaves();
 if(!document.getElementById('d_audit').value) document.getElementById('d_audit').value=todayStr();
 if(!STORE_OK){document.getElementById('privacy').innerHTML='<span style="color:#B3491C">此環境不支援本機儲存 —— 請用「下載存檔／讀取存檔」保存。</span>';}
