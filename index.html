@@ -238,6 +238,36 @@ aside h3 .count.zero{background:var(--pass)}
 .fnote{font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
 .fnote.warn{color:var(--fix);font-weight:600}
 
+/* ---------- 診療指引頁碼（glline / 指引速查） ---------- */
+.glline{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed #B5A98C;font-size:12.5px;color:#4A4230}
+.glline .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:#7A6F55;margin-right:6px}
+.glline .grp{display:block;margin:4px 0 0}
+.glline .gname{font-size:11.5px;color:#7A6F55;margin-right:5px}
+.glline .gc{display:inline-block;font-size:12px;background:#fff;border:1px solid #C9BE9F;border-radius:2px;
+  padding:1px 6px;margin:2px 4px 0 0;cursor:pointer;line-height:1.5;text-align:left}
+.glline .gc:hover{background:#F4EEDD;border-color:#A8996F}
+.glline .gc b{font-family:var(--mono);font-weight:700;color:#6B5A2E;margin-right:4px}
+.glline .gc.on{background:#6B5A2E;border-color:transparent;color:#fff}
+.glline .gc.on b{color:#F0E6C8}
+.glline .gnote{display:block;margin-top:4px;color:#8A5433;font-size:12px}
+.glline .gkey{display:block;margin-top:4px;padding:5px 8px;background:#FBF7EC;border-left:2px solid #A8996F;
+  font-size:12px;line-height:1.6;color:#4A4230}
+.glline .gkey b{font-family:var(--mono);color:#6B5A2E}
+.gtab{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--rule)}
+.gtab th,.gtab td{border-bottom:1px solid var(--rule-2);padding:5px 8px;text-align:left;vertical-align:top}
+.gtab th{background:#F8F6EF;font-size:11.5px;font-family:var(--mono);letter-spacing:.06em;color:var(--ink-3);position:sticky;top:0}
+.gtab td.pg{font-family:var(--mono);font-weight:700;color:#fff;background:#6B5A2E;text-align:center;width:58px;border-bottom:1px solid #fff}
+.gtab td.ttl{font-weight:600;width:26%}
+.gtab td.key{font-size:12px;color:var(--ink-2);line-height:1.55}
+.gtab tr.hit td{background:#FBF3E3}
+.gtab .std{font-family:var(--mono);font-size:10.5px;border:1px solid #C9BE9F;border-radius:2px;padding:0 4px;margin-right:3px;color:#6B5A2E}
+.ghint{margin:0;padding:8px 14px;background:#F6F2E6;border-bottom:1px solid var(--rule-2);
+  font-size:12.5px;color:#4A4230;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ghint b{font-family:var(--mono);font-size:15px;background:#6B5A2E;color:#fff;padding:1px 8px;border-radius:2px}
+.ghint button{border:1px solid #C9BE9F;background:#fff;color:#6B5A2E;border-radius:2px;
+  padding:3px 9px;font-size:12px;cursor:pointer;margin-left:auto}
+.ghint button:hover{background:#F0E9D6}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -247,11 +277,12 @@ aside h3 .count.zero{background:var(--pass)}
   <div>
     <div class="eyebrow">Chapter 2 · Cancer Care Services</div>
     <h1>病歷抽審檢核與補件交辦單</h1>
-    <div class="sub">先謄入文件清冊 → 逐條勾選 → 系統判定該補到哪一份、哪一天，並自動併單。每一項附引導委員的說法與化療處方集頁碼。</div>
+    <div class="sub">先謄入文件清冊 → 逐條勾選 → 系統判定該補到哪一份、哪一天，並自動併單。每一項附引導委員的說法、化療處方集頁碼，以及該癌別診療指引的頁碼與必看項目。</div>
   </div>
   <div class="curcase" id="curcase">目前：新案（未存檔）</div>
   <div class="hbtns">
     <button onclick="togglePanel('proto')">化療 Protocol 速查</button>
+    <button onclick="togglePanel('guide')">診療指引頁碼速查</button>
     <button onclick="togglePanel('routes')">常用路徑速查</button>
     <button class="solid" onclick="saveCase()">存檔本案</button>
     <button onclick="newCase()">開新案</button>
@@ -274,6 +305,22 @@ aside h3 .count.zero{background:var(--pass)}
   </div>
   <div class="pscroll"><table class="ptab" id="ptab"></table></div>
   <p class="pnote">頁碼＝PDF 檔《05_婦癌團隊PROTOCOL_79_2026_03_05》的實體頁次（與頁尾「頁 N / 51」相同）。粉色列為 2026/03/05 新增之 protocol。</p>
+</div>
+
+<div class="panel" id="p-guide">
+  <button class="close" onclick="togglePanel('guide')">&times;</button>
+  <h4 id="gtitle">診療指引頁碼速查</h4>
+  <div class="pbar">
+    <div class="field"><label>癌別</label>
+      <select id="gcat"><option value="">選擇癌別…</option></select></div>
+    <div class="field"><label>只看對應檢核項目</label>
+      <select id="gstd"><option value="">全部章節</option><option>2.2</option><option>2.3</option><option>2.6</option><option>2.7</option><option>2.8</option><option>2.9</option><option>2.10</option></select></div>
+    <div class="field"><label>關鍵字（章節／藥名／檢查）</label>
+      <input id="gq" placeholder="例 HIPEC、CA-125、維持、黏液"></div>
+    <div class="rng" id="grange">—</div>
+  </div>
+  <div class="pscroll"><table class="gtab" id="gtab"></table></div>
+  <p class="pnote" id="gnote">頁碼＝指引 PDF 的實體頁次，與投影片右下角編號相同。</p>
 </div>
 
 <div class="panel" id="p-routes">
@@ -344,6 +391,8 @@ aside h3 .count.zero{background:var(--pass)}
   </div>
 </div>
 
+<div class="ghint" id="guidehint"></div>
+
 <div class="wrap">
 <main id="form"></main>
 <aside>
@@ -388,12 +437,12 @@ const DATA=[
    tp:'補正計畫書第一頁基本項目：臨床 TNM 分期、病理診斷、Performance status、Comorbidity、過去癌症病史、影像檢查。'},
   {n:'依治療指引訂定計畫書',o:[[OK,'有依指引'],[FIX,'未依指引且未說明']],t:T_MDT,w:O_DR,cls:'first',
    p:'院內網頁 → 申請與查詢 → 醫療事務類 → 癌症資源 → Guideline → 該癌別 guideline；同步指出指引中「能判斷臨床期別之主要檢查」（可順帶答 2.6）。',
-   say:{ok:'本案是依院內{DX}診療指引訂定的，指引我已經開在旁邊這個視窗，對應的是 ＿＿＿＿ 這一段。順便跟委員報告，指引裡列的期別相關主要檢查也在這一頁，等一下 2.6 就是看這幾項。',
-        fix:'本案的治療與院內{DX}診療指引不同，臨床上的考量是 ＿＿＿＿（病人身體狀況／共病／病人意願／指引未涵蓋的情境）。這個理由目前病歷上沒有寫清楚，我們會補述在 {D_PLAN} 的團隊會議紀錄裡。'},
+   say:{ok:'本案是依院內{DX}診療指引訂定的。指引是{GDOC}，我已經開在旁邊這個視窗，本案對應的是 {GPAGE}，處置與指引一致。指引裡列的期別相關主要檢查那幾頁我也翻好了，等一下 2.6 就是看這幾項。',
+        fix:'本案的治療與院內{DX}診療指引不同——指引{GPAGE}寫的是 ＿＿＿＿，臨床上的考量是 ＿＿＿＿（病人身體狀況／共病／病人意願／指引未涵蓋的情境）。這個理由目前病歷上沒有寫清楚，我們會補述在 {D_PLAN} 的團隊會議紀錄裡。'},
    tp:'補述未依院內診療指引之臨床理由（如病人身體狀況、共病、病人意願、指引未涵蓋之情境）。'},
   {n:'首療符合計畫書',o:[[OK,'符合'],[FIX,'不符合且未說明']],t:T_MDT,w:O_DR,cls:'first',
    p:'治療計畫書「第二頁 團隊會議及治療計畫」：核對術式／regimen／dose 與日期，須早於首次治療日。',
-   say:{ok:'計畫書第二頁「團隊會議及治療計畫」寫的預定治療是 {PNAME}；實際 {D_TX} 執行的就是這個術式／regimen／dose，兩邊一致，而且計畫書日期在治療之前。',
+   say:{ok:'計畫書第二頁「團隊會議及治療計畫」寫的預定治療是 {PNAME}；實際 {D_TX} 執行的就是這個術式／regimen／dose，兩邊一致，而且計畫書日期在治療之前。同樣的處置在{GDOC} {GPAGE} 也查得到。',
         fix:'委員，首次治療和原訂計畫書不一致：計畫書寫的是 ＿＿＿＿，{D_TX} 實際做的是 ＿＿＿＿，原因是 ＿＿＿＿。變更的決策依據目前沒有留下紀錄，我們會補在 {D_PLAN} 這一次。'},
    tp:'補述首次治療與原訂計畫書不一致之原因，並註明變更之決策依據與日期。'},
   {n:'復發／原訂治療改變時已更新計畫書',o:[[OK,'已更新'],[FIX,'有改變但未更新'],[NA,'無須更新']],t:T_PLAN,w:O_CM,cls:'dyn',
@@ -407,7 +456,7 @@ const DATA=[
   {n:'首療處方符合處方集內容',o:[[OK,'符合'],[FIX,'不符合且未說明'],[NA,'無藥物治療']],t:T_MDT,w:O_DR,cls:'first',
    pg:1,
    p:'查詢介面 → 右下【化療藥歷】：開立時間／Protocol／Cycle／來源／醫師；下半部逐項藥品、單次劑量、mg/m²、實際用量、途徑。現場另備紙本癌症治療藥物處方，亦可於癌症資源網查詢。口服、荷爾蒙、標靶、免疫治療同屬癌症治療藥物處方，勾「無藥物治療」前請先確認。',
-   say:{ok:'處方的部分，我從右下【化療藥歷】開。這一案用的是 {PNAME}（{PCODE}），對照婦癌團隊化療處方集{PPAGE}就是這一個；藥名、單次劑量 mg/m²、稀釋液與輸注時間都與處方集相同。紙本我也放在委員手邊，翻到{PPAGE}。',
+   say:{ok:'處方的部分，我從右下【化療藥歷】開。這一案用的是 {PNAME}（{PCODE}），對照婦癌團隊化療處方集{PPAGE}就是這一個；藥名、單次劑量 mg/m²、稀釋液與輸注時間都與處方集相同。紙本我也放在委員手邊，翻到{PPAGE}。診療指引這邊的對應處方在 {GPAGE}，三份是一致的。',
         na:'本案沒有使用癌症治療藥物——化療、口服、荷爾蒙、標靶、免疫治療都沒有，首次治療是 ＿＿＿＿，所以 2.3 這兩項不適用。',
         fix:'本案處方與處方集{PPAGE}的 {PNAME} 不同，差異在 ＿＿＿＿。臨床理由是 ＿＿＿＿（劑量調整／肝腎功能／毒性反應／體表面積換算），這段說明目前病歷上沒有，我們會補述。'},
    tp:'補述處方與院內處方集不同之臨床理由（劑量調整原因、腎肝功能、毒性反應、體表面積換算）。'},
@@ -449,9 +498,9 @@ const DATA=[
    tp:'補登病理分期（pTNM／ypTNM 與 Stage，至少到第二碼），並註明對應之病理報告日期。'},
   {n:'首療前已依指引完成期別相關主要檢查',o:[[OK,'有依指引檢查'],[FIX,'未依指引或未說明'],[NA,'無檢查']],t:T_MDT,w:O_DR,cls:'first',
    p:'查詢介面 →「影像/分子」頁籤（左側依影像分類列件數），或右下【檢驗查詢】【檢查報告】。外院檢查若院內查無報告 → 補述於團隊會議紀錄。',
-   say:{ok:'{DX}指引要求的期別相關主要檢查，本案在首次治療 {D_TX} 之前都完成了。委員請看「影像/分子」頁籤，左邊依影像類別列出件數：＿＿＿＿、＿＿＿＿ 都在這裡，日期都早於首療。外院做的部分我們已經把報告重點抄錄在團隊會議紀錄，並註明「外院報告」。',
+   say:{ok:'期別相關主要檢查列在{GDOC} {GPAGE}，本案在首次治療 {D_TX} 之前都完成了。委員請看「影像/分子」頁籤，左邊依影像類別列出件數：＿＿＿＿、＿＿＿＿ 都在這裡，日期都早於首療。外院做的部分我們已經把報告重點抄錄在團隊會議紀錄，並註明「外院報告」。',
         na:'本案 ＿＿＿＿，沒有做期別相關檢查，原因是 ＿＿＿＿，所以這一項不適用。',
-        fix:'{DX}指引要求的 ＿＿＿＿ 檢查，本案在首次治療前沒有做，或是院內查不到報告。如果是外院做的，我們會把檢查名稱、日期與結果抄錄到 {D_PLAN} 的團隊會議紀錄並註明「外院報告」。'},
+        fix:'{GDOC} {GPAGE} 要求的 ＿＿＿＿ 檢查，本案在首次治療前沒有做，或是院內查不到報告。如果是外院做的，我們會把檢查名稱、日期與結果抄錄到 {D_PLAN} 的團隊會議紀錄並註明「外院報告」。'},
    tp:'補述期別相關主要檢查之執行情形；外院檢查若院內查無報告，請將檢查名稱、日期、結果抄錄於團隊會議紀錄並註明「外院報告」。'},
   {n:'分期修正回饋機制',o:[[OK,'有回饋紀錄'],[FIX,'無回饋紀錄'],[NA,'期別未變更']],t:T_MDT,w:O_CM,cls:'any',
    p:'團隊會議記錄查詢(53TPMR) → 右上「期別變更」欄位 = Y；系統會發 mail 通知主治醫師（寄件者 nouser@cgmh.org.tw），可調出信件畫面佐證。',
@@ -542,7 +591,7 @@ const DATA=[
    tp:'請病理科提供同儕複閱之系統畫面或紀錄佐證。'},
   {n:'病理報告符合格式',o:[[OK,'符合'],[FIX,'不符合'],[NA,'外院確診／無院內病理']],t:T_PATH,w:O_PATH,cls:'report',
    p:'同上，對照院內統一之癌症病理組織報告格式（須含台灣病理學會公告之必要項目）。',
-   say:{ok:'報告格式是院內統一的癌症病理組織報告格式，涵蓋台灣病理學會公告的必要項目，請病理科同仁對照這份報告逐項跟委員說明。',
+   say:{ok:'報告格式是院內統一的癌症病理組織報告格式，涵蓋台灣病理學會公告的必要項目；診療指引 {GPAGE} 也列了 CAP protocol 的必要欄位，請病理科同仁對照這份報告逐項跟委員說明。',
         na:'本案沒有院內的病理報告，這一項不適用。',
         fix:'這份病理報告缺了統一格式裡的 ＿＿＿＿ 欄位，會請病理科補正。'},
    tp:'補正癌症病理組織報告之統一格式缺漏欄位。'}]},
@@ -674,6 +723,161 @@ const PROTO=[
 ];
 /* 癌別 → protocol 分類代碼 */
 const DX2CAT={'子宮頸癌':'CX','卵巢癌':'OV','子宮內膜癌':'UT'};
+
+/* ================= 診療指引頁碼索引 =================
+   頁碼＝指引 PDF 之實體頁次（＝投影片右下角編號）
+   欄位：id / p 顯示頁碼 / lo,hi 排序用 / t 章節 / k 該頁必看項目          */
+const GUIDE={
+'卵巢癌':{
+  doc:'上皮性卵巢癌／輸卵管癌／原發性腹膜癌臨床指引',
+  file:'05_2026上皮性卵巢癌輸卵管癌最新版次之癌症診療指引',
+  ver:'v19（2026/01/15）', pages:80,
+  sec:[
+  {id:'upd',p:'2–32',lo:2,hi:32,t:'本版 6 大更新內容（委員最常問）',
+   k:'①NACT 後 response／stable 者，IDS 時可考慮 HIPEC（新，p.3；舊版對照 p.4；OVHIPEC-1 數據 p.5）　②PARP 維持治療更新：Niraparib 限 HR deficient、Olaparib(HRd) 列 category 2B（p.7–11）　③鉑金敏感復發新增 T-DXd、Mirvetuximab、MIRV/Bev、Avutometinib/Defactinib（p.12–22）　④鉑金抗藥復發新增 MIRV/Bev、Avuto/Defac、FOLFIRI±Bev（p.17、23、27）　⑤黏液性癌改依 expansile／infiltrative 分流（p.28–30）　⑥生殖細胞瘤追蹤表（p.32）'},
+  {id:'risk',p:'33',lo:33,hi:33,t:'風險因子與保護因子',
+   k:'高風險：BRCA1/2、Lynch、一等親卵巢癌、未產、不孕、長期排卵藥、HRT。中度：子宮內膜異位症（clear cell／endometrioid）、PCOS、早初經晚停經、高齡、肥胖、滑石粉、抽菸。保護：口服避孕藥、輸卵管結紮、子宮切除、哺乳、多產、長期阿斯匹靈。'},
+  {id:'rrso',p:'34',lo:34,hi:34,t:'預防性 RRSO 與高危險群篩檢',
+   k:'對象 BRCA1/2、Lynch；時機：完成生育後、35–40 歲，可依家族最早發病年齡提前。手術須同時做腹腔沖洗細胞學＋腹膜切片＋大網膜切片。不手術者：35 歲或家族最早發病年齡前 5–10 年起，每半年 TVS＋CA-125，必要時骨盆 MRI。'},
+  {id:'workup',p:'35',lo:35,hi:35,t:'★ 治療前評估（期別相關主要檢查）',
+   k:'重要提醒：建議徵詢婦癌專科醫師；應避免以抽吸腫瘤內液體做細胞學診斷。① 理學檢查、個人病史、家族史（卵巢／乳房／子宮內膜／腸道癌）、超音波　② 影像：Chest CT 或 CXR（若有肋膜積液須做穿刺細胞學以確認分期）；腹部 CT 或 MRI（必）　③ 實驗室：CA-125（必）；疑黏液性加 CEA、CA19-9；疑生殖細胞加 AFP、LDH、β-hCG；CBC＋血清生化　④ 營養評估（Albumin、營養師會診）＋血栓風險（Khorana／Vienna-CATS／COMPASS-CAT／台灣癌栓資料庫）　⑤ 視情況：上消化道內視鏡／大腸鏡／鋇劑；BRCA 或 HRD 檢測'},
+  {id:'surg-stage',p:'36',lo:36,hi:36,t:'手術－標準分期手術',
+   k:'腸道準備、傳統剖腹。腹水或腹腔灌洗細胞學 → 腫瘤切除送冷凍切片 → TAH＋BSO＋IP ligament、網膜切除、骨盆與雙側主動脈旁淋巴結採樣（建議至腎靜脈高度）、可疑處切片、評估所有腸道表面。黏液性須考慮闌尾切除；腹腔鏡後考慮切除 port site。手術記錄須載明術前所有病變、手術方式、殘餘腫瘤大小與位置。'},
+  {id:'surg-fs',p:'37',lo:37,hi:37,t:'手術－生育保留分期手術',
+   k:'限第一期單側卵巢病變，可留子宮與對側卵巢，其餘分期步驟照做。對側卵巢無肉眼病變不做楔狀切片。雙側卵巢癌可留子宮但雙側卵巢須切。建議加做子宮鏡＋內膜搔刮；完成生育後切除子宮及對側附件。'},
+  {id:'surg-debulk',p:'38',lo:38,hi:38,t:'手術－標準減積手術（optimal 定義／淋巴結處置）',
+   k:'Optimal cytoreduction＝殘存腫瘤最大徑 <1 cm，必要時併腸切除、膈肌剝離。達 optimal 者可考慮置入 IP 化療導管或術中 HIPEC。臨床淋巴結正常之 IIIB–IV 且已 R0 者，系統性淋巴結切除未改善 PFS／OS 且增加併發症與 60 天死亡率 → 僅選擇性切除可疑腫大者。Stage IIIB（腹內腫瘤 <2 cm）仍須做主動脈旁與骨盆淋巴結摘除以排除 IIIC。'},
+  {id:'surg-nact',p:'39',lo:39,hi:39,t:'手術－先行 NACT 之適應症與 IDS',
+   k:'適用：身體狀況不宜大手術、或評估達 optimal 可能性低。須先取得病理診斷（細針抽吸／腹腔穿刺切片之細胞病理）。IDS 建議於 3–6 次 NACT 後施行；若達 stable 或 response，減積手術後可考慮併 HIPEC；術後續完成剩餘療程。'},
+  {id:'surg-incomplete',p:'40',lo:40,hi:40,t:'手術－先前未接受完整手術之處理',
+   k:'無殘存腫瘤：IA/IB 分化良好／中度 → 補完整分期手術或密集追蹤；分化不良漿液性、亮細胞或 IC → 補完整分期手術或直接化療；II–IV → 直接化療。有殘存：可切除 → 完整減積手術；不可切除 → 至少 6 次化療後視反應，或第 4 次化療前施行 interval cytoreductive surgery。'},
+  {id:'ct-early',p:'41',lo:41,hi:41,t:'化學治療－完整分期 IA／IB 與 IC',
+   k:'IA/IB：G1 endometrioid 只觀察；G2 觀察或鉑金類 3–6 cycles；G3 endometrioid／HGSC 給 3–6 cycles（第一期 HGSC 建議 6 次）。IC：G1 endometrioid 可觀察／3–6 cycles／荷爾蒙（AI、leuprolide、tamoxifen）；其他細胞型態 3–6 cycles。'},
+  {id:'ct-adv',p:'42',lo:42,hi:42,t:'化學治療－第二、三、四期',
+   k:'G1 endometrioid：化療或荷爾蒙治療（AI、leuprolide acetate、tamoxifen）。其他細胞型態：至少 6 次鉑金類化學治療。'},
+  {id:'nact',p:'43–44',lo:43,hi:44,t:'術前輔助性化學治療（NACT）適應症、流程與反應分流',
+   k:'適用對象與診斷確認（切片或腹腔鏡）；須做分期＋組織學＋遺傳風險評估（含 BRCA）。反應分流：Response → IDS＋術後輔助化療＋維持治療；Stable → IDS，或續行化療滿 6 療程後再減積；Progressive → 臨床試驗或支持性照護（含緩和性局部放療）。'},
+  {id:'hipec',p:'45',lo:45,hi:45,t:'腹中熱化療（HIPEC）適應症與處方',
+   k:'適應症：晚期卵巢癌 FIGO III–IV、鉑敏感復發、腹膜假黏液瘤、腹膜癌病變。CRS 目標 CC-0（無殘留）或 CC-1（≤2.5 mm）。處方：Cisplatin 100 mg/m²、90 分鐘、40–43°C，腹腔循環 60–90 分鐘（van Driel 2018；OVHIPEC-1 數據見 p.5）。'},
+  {id:'rx1',p:'46',lo:46,hi:46,t:'★ 首次化療處方（1）－第一期第一線 IV，3–6 cycles',
+   k:'Paclitaxel 175 mg/m² 3 hr → Carboplatin AUC 5–6 IV 1 hr，Q3W ×3–6（preferred）；Carboplatin AUC 5＋PLD 30 mg/m² Q4W；Docetaxel 60–75＋Carboplatin AUC 5–6 Q3W；Paclitaxel＋Cisplatin、Cyclophosphamide＋Carboplatin／Cisplatin（健保選擇，可於 stage I、II 使用）。'},
+  {id:'rx2',p:'47',lo:47,hi:47,t:'★ 首次化療處方（1）－II–IV 期第一線 IV，至少 6 cycles（含 Bevacizumab）',
+   k:'T/C Q3W ×6；dose-dense Paclitaxel 80 D1,8,15＋Carbo AUC 5–6 Q3W ×6；weekly Paclitaxel 60＋Carbo AUC 2 ×18 週；Docetaxel＋Carbo；Carbo AUC 5＋PLD 30 Q4W ×6。含 Bev（ICON-7／GOG-218）：T/C＋Bev 7.5 mg/kg ×5–6 後續 Bev 至多 12 次；或 T/C（AUC 6）×6，自 cycle 2 D1 起 Bev 15 mg/kg Q3W 至多 22 次。'},
+  {id:'rx-ip',p:'48',lo:48,hi:48,t:'首次化療處方（2）－腹腔內化療（GOG-172）',
+   k:'適用 optimal（殘餘 <1 cm）之 stage II、III。Q3W ×6：D1 IV Paclitaxel 135 mg/m²（3 或 24 hr）→ D2 IP Cisplatin 75–100 mg/m² → D8 IP Paclitaxel 60 mg/m²（BSA 上限 2.0 m²）。優點為可增加存活率，缺點為短期副作用大。'},
+  {id:'rx-old',p:'49',lo:49,hi:49,t:'首次化療處方（3）－高齡 >70 歲',
+   k:'首選 Paclitaxel 135＋Carboplatin AUC 5 Q3W；耐受有限者 weekly Paclitaxel 60＋Carbo AUC 2 ×18 週；Carboplatin 單藥僅限特殊情況——EWOC-1（Lancet Oncol 2023）顯示單藥於 ≥70 歲存活顯著較差。'},
+  {id:'posttx',p:'50',lo:50,hi:50,t:'★ 治療完成後之評估（CR／PR／persistent）',
+   k:'臨床評估：理學檢查＋CA-125＋影像（CT／MRI／PET-CT，建議打顯影劑，範圍胸腹骨盆，必要時顱底至大腿中段）。Second-look operation 非常規，僅限臨床試驗。分類：CR（理學正常、指標正常、影像無異狀且淋巴結 <1 cm）→ 追蹤或臨床試驗；PR → 追蹤／二線化療／臨床試驗；Persistent 或 Progression → 二線化療／臨床試驗／支持性療法。'},
+  {id:'maint',p:'51–53',lo:51,hi:53,t:'維持性治療－適應症、病人選擇、開始時機與追蹤',
+   k:'p.51 使用時機（II–IV 期依 CR／PR／SD）與兩大選項（Bev、PARPi）。p.52 治療前必要評估：組織病理確認、BRCA1/2（FDA／CLIA 認證方法）、完整 FIGO 分期＋胸腹 CT；並依 BRCAm／wild-type 與是否用過 Bev 分流列出可用藥。p.53 時機：完成手術＋至少 6 療程含鉑化療且達 CR/PR，末次化療後 4–8 週內開始；追蹤前 2 年每 2–4 個月、3–5 年每 3–6 個月；停藥標準（影像進展、無法耐受之 3–4 級毒性）。'},
+  {id:'maint-nhi',p:'54',lo:54,hi:54,t:'維持性治療－健保給付規範（2025/01/24 更新）',
+   k:'PARPi 須同時符合 FIGO III/IV＋BRCA1/2 突變（germline/somatic）＋第一線含鉑化療有反應；期限 2 年，每 6 個月申請一次、最多 720 顆；Olaparib 與 Niraparib 擇一。Niraparib 劑量：體重 ≥77 kg 且 PLT ≥150K → 300 mg/day，否則 200 mg/day。Bevacizumab：Stage IV 第一線 5＋9＋8＝上限 22 療程；復發限首次鉑敏感復發（6–12 個月）5＋5＋5＝15 療程。Stage IV BRCA(+) 不可併用，轉換後 Bev 上限 17 療程。'},
+  {id:'maint-trial',p:'55',lo:55,hi:55,t:'維持治療關鍵試驗整理（SOLO-1／PAOLA-1／PRIMA／PRIME）',
+   k:'四項試驗證實 PARPi 一線維持可降低復發風險 40–70%；表列各族群（All／BRCAm／HRD+／HRD−）之 PFS、OS 與 HR，供委員追問實證依據時直接引用。'},
+  {id:'recur',p:'56',lo:56,hi:56,t:'★ 復發－懷疑復發時之評估與後續分流',
+   k:'有症狀、理學異常或腫瘤指數上升 → 先做影像（CT／MRI／PET）；建議安排腫瘤分子檢測（BRCA1/2、HR pathway、MSI、dMMR）。未曾化療者宜手術再依病理決定。曾化療且 CR 後 <6 個月復發 → 臨床試驗／支持性療法（可含緩和性局部放療）；>6 個月復發 → 考慮二次減積手術、含鉑化療或臨床試驗。單純 CA-125 上升可先觀察至有臨床表徵。'},
+  {id:'recur-ct',p:'57',lo:57,hi:57,t:'復發後化學治療之原則',
+   k:'CR 後 >6 個月復發者可續用 Bevacizumab 或改 Niraparib／Olaparib／Rucaparib；治療前建議做腫瘤分子診斷；多線治療者須評估毒性耐受，每 2–4 療程評估效益，不理想即停此處方；兩種二線處方皆反應不佳 → 支持性照護或臨床試驗。'},
+  {id:'plat-r',p:'58–59',lo:58,hi:59,t:'鉑金無效／抗藥之定義、處置與二線處方',
+   k:'Platinum-refractory＝初次治療中或治療後病灶持續／惡化；platinum-resistant＝化療完成後未滿 6 個月復發。常用：PLD、Topotecan；其他：調整 Paclitaxel 時程、口服 Etoposide、Gemcitabine、Vinorelbine、Altretamine、Cyclophosphamide、Tamoxifen。未用過 Bev 者可併 PLD／Paclitaxel／Topotecan＋Bev、weekly Paclitaxel±Pazopanib；使用 Bev 注意腸胃道穿孔。'},
+  {id:'plat-s',p:'60',lo:60,hi:60,t:'鉑金敏感復發－二度減積手術與化療處方',
+   k:'化療完成 >6 個月復發：二次減積手術（目標為完全切除而非僅 optimal，可併術中 HIPEC）／含鉑複合處方／臨床試驗。處方：Carbo＋PLD、Carbo＋Paclitaxel；無法耐受 Paclitaxel 者以 Carbo＋Gemcitabine 或單用 Cisplatin／Carboplatin。CR 後 >6 個月復發者可續 Bev 或 Olaparib 維持。'},
+  {id:'plat-s-drug',p:'61–62',lo:61,hi:62,t:'鉑金敏感復發藥物表（首選／其餘建議／特殊情況）',
+   k:'首選：Carbo/Gem、Carbo/PLD、Carbo/Paclitaxel（±Bev）、Cisplatin/Gem；單一標靶 Bev、Niraparib、Olaparib、Rucaparib。特殊情況（本版新增）：T-DXd（HER2 IHC 3+/2+，2B）、Mirvetuximab（FRα ≥75%）、MIRV/Bev（FRα ≥50%，2B）、Avutometinib/Defactinib（LGSC KRAS-mt）、Trametinib、Fulvestrant、Pembrolizumab（MSI-H／dMMR）；黏液性用 5-FU/LV/Oxaliplatin 或 Cape/Ox（±Bev）。'},
+  {id:'plat-r-drug',p:'63–64',lo:63,hi:64,t:'鉑金抗藥復發藥物表（首選／其餘建議／特殊情況）',
+   k:'首選含 Mirvetuximab soravtansine-gynx（FRα ≥75%，category 1）與各式單藥±Bev。特殊情況（本版新增）：MIRV/Bev（FRα ≥25%）、Avutometinib/Defactinib（LGSC KRAS-mt）、FOLFIRI±Bev（黏液性，2B）、Dostarlimab、Pembrolizumab、T-DXd、Selpercatinib、Dabrafenib＋Trametinib、Entrectinib／Larotrectinib／Repotrectinib。'},
+  {id:'trials-pr',p:'65–67',lo:65,hi:67,t:'鉑抗藥復發臨床試驗整理（SORAYA／MIRASOL／FORWARD II／GARNET 等）',
+   k:'p.65 SORAYA、MIRASOL（MIRV 列首選之依據）；p.66 FORWARD II（MIRV＋Bev，ORR 44%）；p.67 Dostarlimab（GARNET）、Selpercatinib（LIBRETTO-001）、T-DXd（DESTINY-PanTumor02）之療效與安全性。'},
+  {id:'cc',p:'68',lo:68,hi:68,t:'特殊組織學－亮細胞癌（clear cell carcinoma）',
+   k:'IA 觀察或 IV platinum-based 3–6 cycles（建議 Carbo/Taxol）；IB–IC 給 3–6 cycles；II–IV 化療（優先 Paclitaxel/Carboplatin），可考慮併 Bev、完整減積評估與依 BRCAm／HRD+ 之維持治療。'},
+  {id:'muc',p:'69',lo:69,hi:69,t:'特殊組織學－黏液性卵巢癌（本版流程已更新，對照 p.28–30）',
+   k:'須先做腸胃道評估排除轉移、加驗 CEA 與 CA19-9、分期手術例行闌尾切除，病理再分 expansile／infiltrative。IA：expansile 觀察、infiltrative 觀察或全身治療；IB：expansile 觀察、infiltrative 全身治療；IC：expansile 觀察或全身治療、infiltrative 全身治療；II–IV 化療。GI 處方：5-FU＋LV＋Oxaliplatin、Capecitabine＋Oxaliplatin（±Bev，Bev 為 2B）。'},
+  {id:'lgs',p:'70',lo:70,hi:70,t:'特殊組織學－Low-grade serous／G1 endometrioid',
+   k:'IA、IB 觀察；IC 觀察／含鉑 3–6 cycles／荷爾蒙（2B：AI、leuprolide、tamoxifen）；II–IV 化療或原發荷爾蒙治療（2B），化療後可觀察或維持荷爾蒙治療。'},
+  {id:'gct',p:'71–72',lo:71,hi:72,t:'特殊組織學－惡性生殖細胞瘤（治療與復發）',
+   k:'p.71 術前 AFP（<35 歲骨盆腫塊）、排除懷孕、用 bleomycin 前肺功能；可保留生育；觀察族群限 stage I dysgerminoma 與 stage I G1 immature teratoma；BEP 3–4 cycles（2B）。p.72 復發：影像殘存但指標正常 → 手術或追蹤；指標持續上升 → TIP 或高劑量化療；其他 VAC／VeIP／VIP 等。'},
+  {id:'scst',p:'73',lo:73,hi:73,t:'特殊組織學－性索間質瘤（Sex cord-stromal tumors）',
+   k:'Stage I 低風險觀察（granulosa cell tumor 追蹤 inhibin，2B）；高風險（IC 破裂、分化差、>10 cm）觀察或含鉑化療；IA–IC 可保留生育；II–IV 含鉑化療或 BEP，侷限性疾病可加 RT。復發：Docetaxel、Paclitaxel±Ifosfamide／Carboplatin、VAC、荷爾蒙、Bev（granulosa）、二次減積或緩和性放療。'},
+  {id:'surv',p:'74',lo:74,hi:74,t:'追蹤表－生殖細胞／性索間質瘤 surveillance（＝p.32 更新表）',
+   k:'Year 1：臨床評估與 pelvic US 每 3 個月、腫瘤指標每 2 個月、C/A/P CT 每 3 個月。Year 2 多數每 3 個月。Year 3 每 6 個月。Year 4–5：臨床與指標每 12 個月、CXR 每 6 個月。5 年後：每 12 個月，指標可續至 10 年。'},
+  {id:'cs',p:'75',lo:75,hi:75,t:'特殊組織學－Carcinosarcoma（MMMT）',
+   k:'預後差，視為分化不良之上皮性卵巢癌；建議減積手術、不考慮保留生育。I–IV 首選 IV platinum-based 或 IP 化療；其他：Cisplatin＋Ifosfamide（2A）、Carboplatin＋Ifosfamide（2A）、Ifosfamide＋Paclitaxel（2B）。'},
+  {id:'bot',p:'76',lo:76,hi:76,t:'邊緣性上皮性卵巢腫瘤（borderline）處理流程圖',
+   k:'依「前次手術是否完整分期／有無侵犯性組織／有無殘存腫瘤／是否保留生育」四個分歧點決定：觀察、生育保留＋切除殘存腫瘤、完整分期手術＋切除殘存腫瘤，或比照低惡性度漿液性卵巢癌治療。黏液性邊緣性腫瘤建議常規闌尾切除。'},
+  {id:'path',p:'77',lo:77,hi:77,t:'★ 病理－FNA 禁忌、CAP protocol 必要項目與分子檢測',
+   k:'早期疾病應避免 FNA（防腫瘤破裂致惡性細胞散布），例外為不宜初次減積之巨大腫瘤。CAP protocol 報告須含：腫瘤部位（卵巢／輸卵管／原發腹膜）、腫瘤大小、表面侵犯程度與檢體完整性、組織學類型與分級、腫瘤擴展範圍與植入深度、細胞學（胸水／腹水）、淋巴結數量位置大小。分子：BRCA1/2 somatic NGS、MMR IHC（MLH1／MSH2／MSH6／PMS2）或 PCR MSI、HRD；額外 HER2(IHC)、TMB、BRAF、RET、NTRK、FRα(FOLR1)。'},
+  {id:'path-lcoc',p:'78',lo:78,hi:78,t:'病理－Less Common Ovarian Cancers 之鑑別重點',
+   k:'Borderline 缺基質侵犯；clear cell 多表現 Napsin A、WT1 與 ER 陰性；黏液性難與腸胃道轉移區分，PAX-8 支持卵巢原發（陰性亦不能排除）、SATB2 與大腸來源一致、轉移性大腸腺癌多 CK20／CEA 陽性；endometrioid 多 CK7／PAX-8／CA-125／ER 陽性。'},
+  {id:'ref',p:'79–80',lo:79,hi:80,t:'參考文獻（NCCN v3.2025 及各關鍵試驗）',
+   k:'本院指引依據 NCCN Ovarian Cancer v3.2025（2025/07/16）；OVHIPEC-1、PAOLA-1、PICCOLO、FORWARD II、RAMP 201、DESTINY-PanTumor02、LIBRETTO-001 等原始文獻出處。'}
+  ]},
+'子宮頸癌':null,
+'子宮內膜癌':null
+};
+
+/* 檢核項目 → 指引章節（key＝std|項目名稱|mod）
+   entry：'id' 或 {g:'路線標籤', ids:[...], tx:'手術'（與「首次治療別」相符時標為本案）} */
+const GLMAP={
+ '2.2|基本項目全數完整|':['workup','path'],
+ '2.2|依治療指引訂定計畫書|':[
+   {g:'先手術（PDS）',tx:'手術',ids:['workup','surg-stage','surg-fs','surg-debulk','ct-early','ct-adv']},
+   {g:'先化療（NACT → IDS）',tx:'藥物治療',ids:['workup','surg-nact','nact','hipec','ct-adv']},
+   {g:'特殊組織學',ids:['cc','muc','lgs','gct','scst','cs','bot']},
+   {g:'復發／維持',ids:['recur','plat-s','plat-r','maint','maint-nhi']},
+   {g:'本版更新',ids:['upd']}],
+ '2.2|首療符合計畫書|':['surg-stage','surg-debulk','nact','rx1','rx2'],
+ '2.2|復發／原訂治療改變時已更新計畫書|':['recur','recur-ct','plat-s','plat-r','plat-s-drug','plat-r-drug','maint'],
+ '2.3|首療處方符合處方集內容|':[
+   {g:'第一線',ids:['rx1','rx2','rx-ip','rx-old','hipec']},
+   {g:'維持治療',ids:['maint','maint-nhi']},
+   {g:'復發',ids:['plat-s-drug','plat-r-drug']}],
+ '2.6|臨床分期記載|':['workup'],
+ '2.6|病理分期記載（p 或 yp）|':['path','surg-stage'],
+ '2.6|首療前已依指引完成期別相關主要檢查|':['workup','path','muc','gct'],
+ '2.7|病程變化記載|':['posttx','recur','surv'],
+ '2.7|治療反應記載|':['posttx','recur'],
+ '2.7|治療改變原因記載|':['recur-ct','plat-s','plat-r'],
+ '2.8|報告發出前完成初診複閱|':['path'],
+ '2.8|病理報告符合格式|':['path','path-lcoc'],
+ '2.9|影像報告符合格式|':['workup'],
+ '2.9|外院影像檢查記載|':['workup'],
+ '2.10|新病人評估紀錄|':'NORT','2.10|完成紀錄|':'NORT',
+ '2.10|總劑量符合|':'NORT','2.10|治療次數符合|':'NORT'
+};
+const GL_NORT='卵巢癌指引未涵蓋放射治療章節，總劑量／次數請對照院內 <b>RT guideline</b>（紙本現場備妥）；本指引僅於 <b>p.56</b>、<b>p.58</b>、<b>p.44</b> 提及緩和性局部放射治療。';
+
+function glDoc(){return GUIDE[val('dx')]||null;}
+function glSec(id){const g=glDoc(); return g?g.sec.find(s=>s.id===id):null;}
+function glEntries(key){
+  const m=GLMAP[key]; if(!m||m==='NORT') return [];
+  const arr=Array.isArray(m)?m:[m];
+  return arr.map(e=>typeof e==='string'?{g:'',ids:[e]}:e);
+}
+/* 依「首次治療別」把最相關的路線排到最前面 */
+function glGroups(key){
+  const gs=glEntries(key), tx=val('tx_mode');
+  if(!tx) return gs;
+  const hit=gs.filter(x=>x.tx===tx), rest=gs.filter(x=>x.tx!==tx);
+  return hit.concat(rest);
+}
+function glPagesOf(key){
+  const g=glDoc(); if(!g) return null;
+  const gs=glGroups(key); if(!gs.length) return null;
+  const use=gs[0].ids.length?gs[0].ids:[];      /* 說法只帶最相關的一組，避免整串頁碼 */
+  const ps=use.map(id=>glSec(id)).filter(Boolean).sort((x,y)=>x.lo-y.lo).map(x=>'p.'+x.p);
+  return ps.length?ps.join('、'):null;
+}
+/* 反查：某章節服務哪些檢核項目（供速查面板標記） */
+function glStdsOf(id){
+  const out=[];
+  Object.keys(GLMAP).forEach(k=>{
+    const std=k.split('|')[0];
+    if(GLMAP[k]==='NORT') return;
+    glEntries(k).forEach(e=>{if(e.ids.indexOf(id)>=0&&out.indexOf(std)<0) out.push(std);});
+  });
+  return out.sort();
+}
 
 
 /* ---------- 文件清冊（治療計畫／團隊討論場次）---------- */
@@ -821,6 +1025,7 @@ function hlPath(txt){
 
 /* ---------- 說法自動帶入（癌別／protocol／日期）---------- */
 const HOLE={DX:'（選癌別）',PNAME:'（選 protocol）',PCODE:'（選 protocol）',PPAGE:'（選 protocol）',
+            GDOC:'（選癌別）',GPAGE:'（選癌別／首次治療別）',
             D_TX:'（填首次治療日）',D_DX:'（填診斷日）',D_PLAN:'（填立案日）',D_LAST:'（填治療改變日）'};
 function fmtD(d){return d?d.replace(/-/g,'/'):null;}
 function tokens(){
@@ -830,8 +1035,10 @@ function tokens(){
           D_TX:fmtD(val('d_tx')), D_DX:fmtD(val('d_dx')),
           D_PLAN:fe?fmtD(fe.d):null, D_LAST:le?fmtD(le.d):null};
 }
-function fillTokens(txt){
-  const m=tokens();
+function fillTokens(txt,rec){
+  const m=tokens(), g=glDoc();
+  m.GDOC = g?('《'+g.doc+'》'+g.ver):null;
+  m.GPAGE = (rec&&g)?glPagesOf(rec.key):null;
   return txt.replace(/\{(\w+)\}/g,(x,k)=>
     m[k]?'<em class="fill">'+m[k]+'</em>':'<em class="hole">'+(HOLE[k]||k)+'</em>');
 }
@@ -842,7 +1049,7 @@ function renderSay(rec){
   const tag=v?(rec.olabel[v]||''):'';
   box.className='say'+(v&&v!==OK?' s-'+v:'');
   box.querySelector('.hd').innerHTML='引導委員說法'+(tag?'<span class="tg '+v+'">'+tag+'</span>':'');
-  box.querySelector('.txt').innerHTML=hlPath(fillTokens(txt));
+  box.querySelector('.txt').innerHTML=hlPath(fillTokens(txt,rec));
 }
 function renderAllSay(){REG.forEach(renderSay);}
 
@@ -864,6 +1071,63 @@ function pgLineHTML(){
 function renderPgLines(){
   const h=pgLineHTML();
   document.querySelectorAll('.pgline').forEach(el=>el.innerHTML=h);
+}
+
+/* ---------- 指引頁碼列（跟著癌別／首次治療別走）---------- */
+function renderGl(rec){
+  const el=rec.glEl; if(!el) return;
+  const dx=val('dx'), g=GUIDE[dx];
+  const lbl='<span class="lbl">診療指引</span>';
+  if(GLMAP[rec.key]==='NORT'){
+    el.innerHTML=lbl+'<span class="gnote">'+GL_NORT+'</span>'; return;
+  }
+  if(!dx){
+    el.innerHTML=lbl+'<span class="gnote">↑ 上方選好癌別，這裡會直接列出本項要翻的指引頁碼與必看項目。</span>'; return;
+  }
+  if(!g){
+    el.innerHTML=lbl+'<span class="gnote">'+dx+'診療指引尚未建檔（目前已建卵巢癌；子宮頸癌、子宮內膜癌待補）。</span>'; return;
+  }
+  const gs=glGroups(rec.key);
+  if(!gs.length){el.innerHTML=lbl+'<span class="gnote">本項不需對照診療指引。</span>';return;}
+  let total=0;
+  let h=lbl+'<span style="color:#7A6F55">《'+g.doc+'》'+g.ver+'　共 '+g.pages+' 頁</span>';
+  gs.forEach((grp,gi)=>{
+    h+='<span class="grp">';
+    if(grp.g) h+='<span class="gname">'+grp.g+(grp.tx&&grp.tx===val('tx_mode')?' ←本案':'')+'</span>';
+    grp.ids.forEach(id=>{
+      const s=glSec(id); if(!s) return; total++;
+      h+='<button type="button" class="gc" data-gl="'+id+'"><b>p.'+s.p+'</b>'+s.t.replace('★ ','')+'</button>';
+    });
+    h+='</span>';
+  });
+  h+='<span class="gkey" style="display:none"></span>';
+  el.innerHTML=h;
+  const key=el.querySelector('.gkey');
+  el.querySelectorAll('.gc').forEach(b=>b.addEventListener('click',()=>{
+    const on=b.classList.contains('on');
+    el.querySelectorAll('.gc').forEach(x=>x.classList.remove('on'));
+    if(on){key.style.display='none';return;}
+    b.classList.add('on');
+    const s=glSec(b.dataset.gl);
+    key.innerHTML='<b>p.'+s.p+'　'+s.t+'</b><br>'+s.k+
+      '<br><button type="button" class="chip" style="margin-top:5px" data-open="'+s.id+'">在速查面板打開這一頁</button>';
+    key.style.display='block';
+    key.querySelector('[data-open]').addEventListener('click',()=>openGuideAt(s.id));
+  }));
+  /* 章節少的項目直接把必看項目攤開，現場不用再點 */
+  if(total&&total<=4) el.querySelector('.gc').click();
+}
+function renderAllGl(){REG.forEach(renderGl);}
+function openGuideAt(id){
+  const dx=val('dx');
+  if(dx&&GUIDE[dx]) document.getElementById('gcat').value=dx;
+  document.getElementById('gstd').value='';
+  document.getElementById('gq').value='';
+  document.getElementById('p-guide').classList.add('show');
+  renderGuide(id);
+  const row=document.querySelector('#gtab tr[data-id="'+id+'"]');
+  if(row){row.classList.add('hit');row.scrollIntoView({block:'center'});}
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 let uid=0; const REG=[];
@@ -894,7 +1158,8 @@ DATA.forEach(sec=>{
     it.o.forEach(o=>{opts+='<label class="opt v-'+o[0]+'"><input type="radio" name="'+id+'" value="'+o[0]+'"><span>'+o[1]+'</span></label>';});
     div.innerHTML=
       '<div class="row"><div class="name">'+label+'</div><div class="opts">'+opts+'</div></div>'+
-      '<div class="path"><b>開啟路徑</b>'+hlPath(it.p)+(it.pg?'<span class="pgline"></span>':'')+'</div>'+
+      '<div class="path"><b>開啟路徑</b>'+hlPath(it.p)+(it.pg?'<span class="pgline"></span>':'')+
+        (GLMAP[key]?'<span class="glline"></span>':'')+'</div>'+
       (it.say?'<div class="say"><button type="button" class="cp">複製說法</button><b class="hd">引導委員說法</b><span class="txt"></span></div>':'')+
       '<div class="fixbox">'+
         '<div class="verdict"></div>'+
@@ -915,9 +1180,9 @@ DATA.forEach(sec=>{
     const rec={key:key,std:sec.std,label:label,cls:it.cls,el:div,fx:div.querySelector('.fixbox'),
                tp:it.tp,val:null,manual:false,
                say:(typeof it.say==='string'?{ok:it.say}:it.say)||null,
-               sayEl:div.querySelector('.say'),olabel:olabel};
+               sayEl:div.querySelector('.say'),glEl:div.querySelector('.glline'),olabel:olabel};
     REG.push(rec);
-    renderSay(rec);
+    renderSay(rec); renderGl(rec);
 
     div.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{
       rec.val=r.value;
@@ -976,8 +1241,11 @@ document.getElementById('dx').addEventListener('change',()=>{
   document.getElementById('pcat').value=c||'ALL';
   document.getElementById('pro').value='';
   fillProtoSel(); renderProto(); protoHint(); renderAllSay(); renderPgLines();
+  document.getElementById('gcat').value=GUIDE[val('dx')]!==undefined?val('dx'):'';
+  renderGuide(); guideHint(); renderAllGl();
 });
 document.getElementById('pro').addEventListener('change',()=>{protoHint();renderAllSay();renderPgLines();touch();});
+document.getElementById('tx_mode').addEventListener('change',()=>{renderAllGl();renderAllSay();});
 
 function timeline(){
   const dxd=val('d_dx'),tx=val('d_tx'),mode=val('tx_mode'),box=document.getElementById('timeline');
@@ -1064,6 +1332,53 @@ function protoHint(){
   else if(core.length) h+='　常翻：'+core.map(r=>'p.'+r[1]+' '+r[3].replace(/（[^）]*）/g,'')).join('、');
   h+='</span><button onclick="togglePanel(\'proto\')">'+(pr?'換一個／看全部':'開啟 Protocol 速查')+'</button>';
   el.innerHTML=h;
+}
+/* ---------- 診療指引頁碼速查面板 ---------- */
+function initGuideUI(){
+  const sel=document.getElementById('gcat');
+  Object.keys(GUIDE).forEach(k=>sel.add(new Option(k+(GUIDE[k]?'':'（未建檔）'),k)));
+  sel.addEventListener('change',()=>renderGuide());
+  document.getElementById('gstd').addEventListener('change',()=>renderGuide());
+  document.getElementById('gq').addEventListener('input',()=>renderGuide());
+}
+function renderGuide(focus){
+  const dx=document.getElementById('gcat').value||val('dx');
+  const g=GUIDE[dx];
+  const std=document.getElementById('gstd').value;
+  const q=document.getElementById('gq').value.trim().toLowerCase();
+  const ttl=document.getElementById('gtitle'), rgel=document.getElementById('grange');
+  const note=document.getElementById('gnote'), tab=document.getElementById('gtab');
+  if(!dx){ttl.textContent='診療指引頁碼速查';rgel.textContent='—';
+    tab.innerHTML='<tr><td style="padding:14px;color:var(--ink-3)">請先在上方選擇癌別。</td></tr>';return;}
+  if(!g){ttl.textContent='診療指引頁碼速查 — '+dx;rgel.textContent='—';
+    tab.innerHTML='<tr><td style="padding:14px;color:var(--ink-3)">'+dx+'的診療指引尚未建檔。目前已建卵巢癌，子宮頸癌與子宮內膜癌待補。</td></tr>';return;}
+  ttl.textContent='診療指引頁碼速查 — 《'+g.doc+'》'+g.ver;
+  rgel.innerHTML='全書 <b>'+g.pages+'</b> 頁　章節 <b>'+g.sec.length+'</b> 段';
+  note.innerHTML='頁碼＝PDF 檔《'+g.file+'》之實體頁次（＝投影片右下角編號）。★ 為委員最常追問、現場一定要翻到的頁。左欄「對應項目」標示該頁可回答第二章哪一條。';
+  let rows=g.sec.map(s=>({s:s,stds:glStdsOf(s.id)}));
+  if(std) rows=rows.filter(r=>r.stds.indexOf(std)>=0);
+  if(q) rows=rows.filter(r=>(r.s.t+' '+r.s.k+' p.'+r.s.p).toLowerCase().indexOf(q)>=0);
+  let h='<tr><th>頁</th><th>章節</th><th>對應項目</th><th>必看項目</th></tr>';
+  if(!rows.length) h+='<tr><td colspan="4" style="color:var(--ink-3);padding:14px">查無符合的章節，換個關鍵字或把篩選清掉。</td></tr>';
+  rows.forEach(r=>{
+    h+='<tr data-id="'+r.s.id+'"'+(focus===r.s.id?' class="hit"':'')+'>'+
+       '<td class="pg">'+r.s.p+'</td><td class="ttl">'+r.s.t+'</td>'+
+       '<td>'+(r.stds.length?r.stds.map(x=>'<span class="std">'+x+'</span>').join(''):'<span style="color:var(--ink-3)">—</span>')+'</td>'+
+       '<td class="key">'+r.s.k+'</td></tr>';
+  });
+  tab.innerHTML=h;
+}
+function guideHint(){
+  const el=document.getElementById('guidehint'); if(!el) return;
+  const dx=val('dx'), g=GUIDE[dx];
+  if(!dx){el.innerHTML='<span>選好<b style="background:#7A5230">癌別</b>後，下面每一項會自動標出診療指引的頁碼與該頁必看項目。</span>'+
+    '<button onclick="togglePanel(\'guide\')">開啟指引速查</button>';return;}
+  if(!g){el.innerHTML='<span>'+dx+'的診療指引尚未建檔，目前僅卵巢癌可自動帶頁碼。</span>'+
+    '<button onclick="togglePanel(\'guide\')">開啟指引速查</button>';return;}
+  const star=g.sec.filter(s=>s.t.indexOf('★')===0);
+  el.innerHTML='<span>《'+g.doc+'》'+g.ver+'　共 <b>'+g.pages+'</b> 頁。委員最常翻：'+
+    star.map(s=>'p.'+s.p+' '+s.t.replace('★ ','')).join('、')+
+    '</span><button onclick="togglePanel(\'guide\')">開啟指引速查</button>';
 }
 function copyText(t,msg){
   navigator.clipboard.writeText(t).then(()=>flash(msg||'已複製'),()=>{
@@ -1196,6 +1511,8 @@ function curLabel(){
 
 function touch(){
   timeline(); render(); protoHint(); renderAllSay(); renderPgLines(); curLabel();
+  document.getElementById('gcat').value=GUIDE[val('dx')]!==undefined?val('dx'):'';
+  renderGuide(); guideHint(); renderAllGl();
   if(STORE_OK){try{localStorage.setItem(DKEY,JSON.stringify(collect()));}catch(e){}}
 }
 
@@ -1310,11 +1627,16 @@ document.getElementById('impf').addEventListener('change',ev=>{
 
 /* ---------- 其他 ---------- */
 function togglePanel(k){
-  ['proto','routes','saves'].forEach(x=>{if(x!==k) document.getElementById('p-'+x).classList.remove('show');});
+  ['proto','guide','routes','saves'].forEach(x=>{if(x!==k) document.getElementById('p-'+x).classList.remove('show');});
   const el=document.getElementById('p-'+k);
   el.classList.toggle('show');
   if(k==='saves') renderSaves();
   if(k==='proto') renderProto();
+  if(k==='guide'){
+    const gc=document.getElementById('gcat');
+    if(!gc.value&&val('dx')&&GUIDE[val('dx')]!==undefined) gc.value=val('dx');
+    renderGuide();
+  }
 }
 function copySlip(){copyText(document.getElementById('slip').innerText,'已複製交辦單');}
 function downloadSlip(){
@@ -1340,7 +1662,8 @@ function flash(msg){
 /* ---------- 啟動 ---------- */
 DOCK={ev:[{d:'',kind:'首次立案',note:''}]};
 initProtoUI(); fillProtoSel(); renderProto();
-renderDock(); refreshDates(); syncMods(); timeline(); render(); protoHint(); renderPgLines(); renderSaves(); curLabel();
+initGuideUI(); renderGuide(); guideHint();
+renderDock(); refreshDates(); syncMods(); timeline(); render(); protoHint(); renderPgLines(); renderAllGl(); renderSaves(); curLabel();
 if(!document.getElementById('d_audit').value) document.getElementById('d_audit').value=todayStr();
 if(!STORE_OK){document.getElementById('privacy').innerHTML='<span style="color:#B3491C">此環境不支援本機儲存 —— 請用「下載本案／讀取檔案」保存。</span>';}
 else{
