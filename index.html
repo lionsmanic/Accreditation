@@ -148,27 +148,37 @@ aside h3 .count.zero{background:var(--pass)}
 /* ===== 引導說法總表：版面密度 ===== */
 /* 完整·雙欄：三種說法與補件內容全留，但拿掉方框、抬頭與指引併行、雙欄 */
 #ssbody{--ssz:1}
-#ssbody.d-dense{font-size:calc(10px*var(--ssz));line-height:1.52;columns:2;column-gap:16px;padding:6px 8px}
+#ssbody.d-dense{font-size:calc(9.5px*var(--ssz));line-height:1.44;columns:2;column-gap:13px;padding:5px 7px;
+  orphans:2;widows:2}
 #ssbody.d-dense .sssec{break-inside:auto}
-#ssbody.d-dense .sssec h5{position:static;font-size:calc(10px*var(--ssz));padding:2px 5px;margin:5px 0 2px;
-  letter-spacing:.02em;border-bottom:0;break-after:avoid}
-#ssbody.d-dense .ssnote{font-size:calc(9px*var(--ssz));padding:1px 5px;background:transparent;line-height:1.45}
-#ssbody.d-dense .ssitem{padding:3px 0 4px;border-top:1px dotted var(--rule-2);break-inside:avoid}
-#ssbody.d-dense .sshd{display:inline;font-size:calc(10.5px*var(--ssz));margin:0;line-height:1.5}
-#ssbody.d-dense .sshd b{font-size:9px;padding:0 3px;margin-right:3px}
-#ssbody.d-dense .ssgl{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 5px;
-  font-size:calc(9.5px*var(--ssz));color:#8A7A4E;line-height:1.5}
+#ssbody.d-dense .sssec h5{position:static;font-size:calc(9.5px*var(--ssz));padding:1px 4px;margin:3px 0 1px;
+  letter-spacing:0;border-bottom:0;break-after:avoid}
+#ssbody.d-dense .ssnote{font-size:calc(8.5px*var(--ssz));padding:0 4px;background:transparent;line-height:1.4}
+#ssbody.d-dense .ssitem{padding:2px 0 2px;border-top:1px dotted var(--rule-2);break-inside:avoid}
+#ssbody.d-dense .sshd{display:inline;font-size:calc(10px*var(--ssz));margin:0;line-height:1.42}
+#ssbody.d-dense .sshd b{font-size:calc(8.5px*var(--ssz));padding:0 2px;margin-right:2px}
+#ssbody.d-dense .ssgl{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 4px;
+  font-size:calc(9px*var(--ssz));color:#8A7A4E;line-height:1.42}
 #ssbody.d-dense .ssgl i{display:none}
-#ssbody.d-dense .sspath{font-size:calc(9px*var(--ssz));margin:1px 0 0;line-height:1.45}
+#ssbody.d-dense .sspath{font-size:calc(8.5px*var(--ssz));margin:0;line-height:1.4}
 #ssbody.d-dense .sspath i{display:none}
-#ssbody.d-dense .sspr{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 5px;
-  font-size:calc(9.5px*var(--ssz));color:#5E7E93;line-height:1.5}
+#ssbody.d-dense .sspr{display:inline;background:transparent;border:0;padding:0;margin:0 0 0 4px;
+  font-size:calc(9px*var(--ssz));color:#5E7E93;line-height:1.42}
 #ssbody.d-dense .sspr i{display:none}
 #ssbody.d-dense .ssvar{background:transparent;border-left-width:2px;border-radius:0;
-  padding:0 0 0 5px;margin:2px 0 0;font-size:calc(10px*var(--ssz));line-height:1.52}
-#ssbody.d-dense .ssvar .tg{font-size:calc(8.5px*var(--ssz));padding:0 4px;margin-right:4px;vertical-align:1px}
-#ssbody.d-dense .sstp{font-size:calc(9px*var(--ssz));margin-top:2px;padding-top:2px;line-height:1.45}
-#ssbody.d-dense .hole,#ssbody.d-dense .fill{font-size:inherit}
+  padding:0 0 0 4px;margin:1px 0 0;font-size:calc(9.5px*var(--ssz));line-height:1.44}
+/* 標籤改為無底色的粗體短標，省掉膠囊內距 */
+#ssbody.d-dense .ssvar .tg{background:transparent!important;padding:0;margin-right:3px;
+  font-size:calc(9px*var(--ssz));font-weight:700;vertical-align:0}
+#ssbody.d-dense .ssvar.s-ok .tg{color:var(--pass)}
+#ssbody.d-dense .ssvar.s-na .tg{color:var(--na)}
+#ssbody.d-dense .ssvar.s-fix .tg{color:var(--fix)}
+#ssbody.d-dense .sstp{font-size:calc(8.5px*var(--ssz));margin-top:1px;padding-top:1px;line-height:1.4}
+#ssbody.d-dense .hole,#ssbody.d-dense .fill{font-size:inherit;padding:0 2px}
+/* 關鍵字高亮不佔額外橫向空間 */
+#ssbody.d-dense mark,#ssbody.d-dense .path mark{padding:0;border-radius:0;
+  background:transparent;color:inherit;font-weight:700;text-decoration:underline;
+  text-decoration-color:#B7C9D6;text-underline-offset:2px}
 
 /* 背誦卡：拿掉所有方框與內距，抬頭與指引頁碼併成同一行 */
 #ssbody.d-card{font-size:calc(10px*var(--ssz));line-height:1.52;columns:2;column-gap:16px;padding:6px 8px}
@@ -432,7 +442,7 @@ aside h3 .count.zero{background:var(--pass)}
       <select id="sdense">
         <option value="full">完整 — 單欄大字，螢幕閱讀用（17 頁）</option>
         <option value="dense">完整·雙欄 — 三種說法＋補件內容一句不少（3 頁）</option>
-        <option value="card">背誦卡 — 只留「符合」說法（2 頁）</option>
+        <option value="card">背誦卡 — 只留「符合」說法（1–2 頁）</option>
       </select></div>
     <div class="field"><label>字級</label>
       <select id="sfs">
@@ -1185,8 +1195,8 @@ function glGroups(key,dx,tx){
   const hit=gs.filter(x=>x.tx===tx), rest=gs.filter(x=>x.tx!==tx);
   return hit.concat(rest);
 }
-function glPagesOf(key,dx,tx){
-  const b=glBrief(key,dx,tx); return b?b.pages:null;
+function glPagesOf(key,dx,tx,shortForm){
+  const b=glBrief(key,dx,tx); return b?(shortForm?b.short:b.pages):null;
 }
 /* 取最相關那一組路線的頁碼＋章節名（說法只帶一組，避免整串頁碼） */
 function glBrief(key,dx,tx){
@@ -1195,8 +1205,13 @@ function glBrief(key,dx,tx){
   const use=gs[0].ids&&gs[0].ids.length?gs[0].ids:[];
   const ss=use.map(id=>glSec(id,dx)).filter(Boolean).sort((x,y)=>x.lo-y.lo);
   if(!ss.length) return null;
+  /* 連續頁併成區間，省掉大量重複的「p.」 */
+  const rg=[];
+  ss.forEach(x=>{const L=rg[rg.length-1];
+    if(L&&x.lo<=L[1]+1) L[1]=Math.max(L[1],x.hi); else rg.push([x.lo,x.hi]);});
   return {grp:gs[0].g||'',
           pages:ss.map(x=>'p.'+x.p).join('、'),
+          short:'p.'+rg.map(r=>r[0]===r[1]?r[0]:(r[0]+'–'+r[1])).join('、'),
           list:ss.map(x=>'p.'+x.p+'　'+x.t.replace('★ ','')).join('／')};
 }
 /* 反查：某章節服務哪些檢核項目（供速查面板標記） */
@@ -1771,7 +1786,7 @@ function ssFill(txt,dx,key,tx,plain){
   const lean=(val('sdense')!=='full');
   const m={DX:dx||null,
            GDOC:g?(lean?('院內'+dx+'指引'):('《'+g.doc+'》'+g.ver)):null,
-           GPAGE:(g&&key)?glPagesOf(key,dx,tx):null};
+           GPAGE:(g&&key)?glPagesOf(key,dx,tx,lean):null};
   return txt.replace(/\{(\w+)\}/g,(x,k)=>{
     const v=m[k];
     if(v) return plain?('【'+v+'】'):('<em class="fill">'+v+'</em>');
@@ -1828,7 +1843,7 @@ function ssBuild(plain){
       else if(glMap(dx)[key]==='NORT')
         gl=lean?glNortShort(dx):(plain?glNort(dx).replace(/<[^>]+>/g,''):glNort(dx));
       else { const b=glBrief(key,dx,tx);
-             gl=b?((b.grp?'〔'+b.grp+'〕':'')+(lean?b.pages:b.list)):(lean?'—':'本項不需對照診療指引'); }
+             gl=b?((b.grp?'〔'+b.grp+'〕':'')+(lean?b.short:b.list)):(lean?'—':'本項不需對照診療指引'); }
       h+=plain?('- 診療指引：'+gl+NL):('<div class="ssgl"><i>診療指引</i>'+gl+'</div>');
       /* 會提到化療處方的項目，直接把處方集頁碼列出來 */
       const usesP = it.pg || (it.say && ['ok','na','fix'].some(k=>it.say[k]&&/\{P(NAME|CODE|PAGE)\}/.test(it.say[k])));
@@ -1889,7 +1904,7 @@ function initSayUI(){
     const opt=document.getElementById('sopt'), pth=document.getElementById('sspath'),
           fsz=document.getElementById('sfs');
     if(v==='card'){ opt.value='ok'; fsz.value='1'; }
-    else if(v==='dense'){ opt.value='all'; pth.checked=false; fsz.value='0.92'; }
+    else if(v==='dense'){ opt.value='all'; pth.checked=false; fsz.value='1'; }
     else { opt.value='all'; pth.checked=true; fsz.value='1'; }
     renderSayS();
   });
